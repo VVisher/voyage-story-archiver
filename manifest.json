@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Voyage Story Archiver",
+  "version": "4.2",
+  "description": "Archives Voyage (voyage.io) stories and compacted summaries in flat prose, with 1:1 pristine state, reversible gst-diff/, and per-saveId auto-append.",
+  "content_scripts": [
+    {
+      "matches": ["https://voyage.io/*", "https://*.voyage.io/*"],
+      "js": [
+        "src/shared/config.js",
+        "src/shared/i18n.js",
+        "src/core/range-and-paths.js",
+        "src/core/state-inspector.js",
+        "src/core/compaction.js",
+        "src/page/react-state-probe.js",
+        "src/page/world-state.js",
+        "src/page/world-dom.js",
+        "src/page/world-save.js",
+        "src/page/adventure-classic.js",
+        "src/page/world-conversation.js",
+        "src/page/page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://voyage.io/*", "https://*.voyage.io/*"],
+      "js": ["src/page/content.js"],
+      "css": ["src/ui/styles/content.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": ["activeTab", "scripting", "downloads", "tabs", "storage", "offscreen"],
+  "host_permissions": ["https://voyage.io/*", "https://*.voyage.io/*"],
+  "background": {
+    "service_worker": "src/backend/background.js"
+  },
+  "action": {
+    "default_icon": "icon.png",
+    "default_popup": "src/ui/popup/popup.html",
+    "default_title": "Voyage Story Archiver"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/shared/config.js",
+        "src/shared/i18n.js",
+        "src/shared/logger.js",
+        "src/core/formatters.js",
+        "src/core/state-diff.js",
+        "src/core/conversation-ledger.js",
+        "src/page/voyage-theme-sync.js",
+        "src/page/hud-position.js",
+        "src/page/toast-progress.js",
+        "src/page/auto-appender.js",
+        "src/page/state-sync-lane.js",
+        "src/page/conversation-lane.js"
+      ],
+      "matches": ["https://voyage.io/*", "https://*.voyage.io/*"]
+    }
+  ]
+}

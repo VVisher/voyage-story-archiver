@@ -1,0 +1,212 @@
+// MAIN-world discovery of Voyage game state:
+//  1. Live React Fiber / Hook memory probe (0 clicks, 0 windows, always up to date)
+//  2. Passive fetch / XHR `/voyage/` network capture
+//  3. State Editor -> All Sections -> Download JSON (Blob / data: / filePicker) + Monaco fallback, with guaranteed cleanup
+(() => {
+  'use strict';
+
+  function findStateIn(node, depth = 0) {
+    const V = globalThis.VSD;
+    if (!node || depth > V.STATE_SEARCH_MAX_DEPTH) return null;
+    if (typeof node === 'string') {
+      const trimmed = node.trim();
+      if (trimmed.startsWith('{') && trimmed.includes('"parties"')) {
+        try {
+          return findStateIn(JSON.parse(trimmed), depth + 1);
+        } catch (_) {
+          return null;
+        }
+      }
+      return null;
+    }
+    if (typeof node !== 'object') return null;
+    if (V.compaction.looksLikeGameState(node)) return node;
+    for (const value of Object.values(node)) {
+      const hit = findStateIn(value, depth + 1);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function fromCaptures() {
+    const V = globalThis.VSD;
+    const here = V.worldSave.pageKey();
+    const list = V.voyageCaptures || [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const cap = list[i];
+      if (cap.pageKey && cap.pageKey !== here) continue;
+      const state = findStateIn(cap.body);
+      if (state) return { state, via: 'captured-response', url: cap.url };
+    }
+    return null;
+  }
+
+  /** Try live React Fiber memory first, then passive network captures (zero UI disruption). */
+  function discoverLiveState() {
+    const V = globalThis.VSD;
+    if (V.reactStateProbe && typeof V.reactStateProbe.findStateInReactTree === 'function') {
+      const reactState = V.reactStateProbe.findStateInReactTree();
+      if (reactState) return { state: reactState, via: 'react-fiber', url: null };
+    }
+    return fromCaptures();
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function waitFor(probe, label, customTimeoutMs = null) {
+    const V = globalThis.VSD;
+    const deadline = Date.now() + (customTimeoutMs ?? V.UI_WAIT_TIMEOUT_MS);
+    while (Date.now() < deadline) {
+      const value = probe();
+      if (value) return value;
+      await sleep(V.UI_POLL_MS);
+    }
+    throw new Error(V.i18n.t('bgTimeout', label));
+  }
+
+  async function clickStep(probe, label) {
+    const V = globalThis.VSD;
+    const el = await waitFor(probe, label);
+    el.click();
+    await sleep(V.UI_STEP_PAUSE_MS);
+  }
+
+  function largestMonacoValue() {
+    const models = window.monaco && window.monaco.editor ? window.monaco.editor.getModels() : [];
+    let best = null;
+    for (const model of models) {
+      if (!best || model.getValueLength() > best.getValueLength()) best = model;
+    }
+    return best ? best.getValue() : null;
+  }
+
+  async function readAllSectionsStateText(trace) {
+    const V = globalThis.VSD;
+    const U = V.UI_SELECTORS;
+    const findBtn = V.reactStateProbe.findInnermostButton;
+
+    // Immediate check if Monaco already holds the full state
+    const immediateMonaco = largestMonacoValue();
+    if (immediateMonaco && immediateMonaco.includes('"parties"')) {
+      trace.push('state-editor: read window.monaco immediately');
+      return { text: immediateMonaco, via: 'state-editor:monaco' };
+    }
+
+    // Prefer clicking "Download JSON" right away (doesn't wait on external Monaco CDN)
+    if (typeof V.captureStateViaDownloadBlob === 'function') {
+      const dlBtn = await waitFor(
+        () => findBtn(U.DOWNLOAD_JSON_BTN_RE) || (largestMonacoValue() && largestMonacoValue().includes('"parties"') ? 'MONACO_READY' : null),
+        'Download JSON button'
+      );
+      if (dlBtn === 'MONACO_READY') {
+        trace.push('state-editor: read window.monaco after wait');
+        return { text: largestMonacoValue(), via: 'state-editor:monaco' };
+      }
+      trace.push(`state-editor: clicking "${V.reactStateProbe.cleanElementLabel(dlBtn)}"`);
+      const text = await V.captureStateViaDownloadBlob(() => dlBtn.click(), V.STATE_BLOB_TIMEOUT_MS);
+      return { text, via: 'state-editor:download-blob' };
+    }
+
+    const monacoText = await waitFor(() => {
+      const val = largestMonacoValue();
+      return val && val.includes('"parties"') ? val : null;
+    }, 'State Editor Monaco model');
+    return { text: monacoText, via: 'state-editor:monaco' };
+  }
+
+  async function closeOpenedPanels(openedByUs) {
+    const V = globalThis.VSD;
+    const U = V.UI_SELECTORS;
+    const findBtn = V.reactStateProbe.findInnermostButton;
+    if (openedByUs.tools) {
+      const closeTools = document.querySelector(U.CLOSE_TOOLS_BUTTON) || findBtn(/^Close creator tools$/i);
+      closeTools?.click();
+      await sleep(V.UI_STEP_PAUSE_MS);
+    }
+    if (openedByUs.settings) {
+      const closeModal = document.querySelector(U.CLOSE_MODAL_BUTTON) || findBtn(/^Close modal$/i);
+      closeModal?.click();
+      await sleep(V.UI_STEP_PAUSE_MS);
+    }
+  }
+
+  async function fromStateEditor(trace = []) {
+    const V = globalThis.VSD;
+    const U = V.UI_SELECTORS;
+    const findBtn = V.reactStateProbe.findInnermostButton;
+    V.worldSave.emit({ phase: 'state' });
+    const toolsOpen = () => document.querySelector(U.CREATOR_TOOLS_TABLIST)
+      || findBtn(U.ALL_SECTIONS_RE)
+      || findBtn(U.DOWNLOAD_JSON_BTN_RE);
+    const openedByUs = { tools: false, settings: false };
+
+    try {
+      if (!toolsOpen()) {
+        if (!document.querySelector(U.SETTINGS_DIALOG)) {
+          trace.push('state-editor: opening Settings');
+          await clickStep(() => document.querySelector(U.SETTINGS_BUTTON) || findBtn(U.SETTINGS_BTN_RE), 'Settings button');
+          openedByUs.settings = true;
+        }
+        trace.push('state-editor: opening Creator Tools');
+        await clickStep(() => document.querySelector(U.CREATOR_TOOLS_TAB) || findBtn(U.CREATOR_TOOLS_RE), 'Creator Tools tab');
+        if (!findBtn(U.DOWNLOAD_JSON_BTN_RE) && !findBtn(U.ALL_SECTIONS_RE)) {
+          trace.push('state-editor: opening State Editor');
+          await clickStep(() => findBtn(U.STATE_EDITOR_ENTRY_RE), 'State Editor');
+        }
+        openedByUs.tools = true;
+        await waitFor(toolsOpen, 'Creator Tools workspace');
+      }
+      const allBtn = findBtn(U.ALL_SECTIONS_RE);
+      if (allBtn) {
+        trace.push('state-editor: selecting All Sections');
+        allBtn.click();
+        await sleep(V.UI_STEP_PAUSE_MS);
+      }
+      const { text, via } = await readAllSectionsStateText(trace);
+      return { state: JSON.parse(text), via, url: null };
+    } finally {
+      await closeOpenedPanels(openedByUs);
+    }
+  }
+
+  /** Dedicated fast Game State collector for the parallel GameState lane (skips prose DOM scraping/windback). */
+  async function collectStateOnly(options = {}) {
+    const V = globalThis.VSD;
+    const t = V.i18n.t;
+    const diagnostics = { warnings: [], stateTrace: [], complete: false };
+    const passive = options.mode !== V.MODE_INTERACTIVE;
+    if (!passive) await V.worldSave.waitUntilReady(diagnostics);
+
+    const latestVisible = V.worldDom.latestVisibleTurn();
+    const found = await V.worldSave.obtainState(latestVisible, diagnostics, passive, !passive);
+    const params = new URLSearchParams(location.search);
+    const saveId = params.get('saveId');
+    const title = (document.title && document.title !== 'Voyage' ? document.title : V.worldDom.readSceneHeader()) || t('mdDefaultTitle');
+    const chars = found ? V.compaction.extractCharacterNames(found.state, found) : [];
+    const stateTurn = found
+      ? Math.max(V.compaction.highestTick(found.turnData), Number.isFinite(found.ticks) ? found.ticks : -1)
+      : -1;
+    return {
+      schemaVersion: V.SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      kind: 'world-save-state',
+      saveId,
+      source: { url: location.href.replace(/#vsd-worker=1$/, ''), saveId, room: params.get('room') },
+      adventure: { title: chars[0] && title === t('mdDefaultTitle') ? chars[0] : title, character: chars[0] || null },
+      pristineState: found ? found.state : null,
+      stateTurn: stateTurn >= 0 ? stateTurn : (latestVisible ?? 0),
+      via: found ? found.via : null,
+      diagnostics
+    };
+  }
+
+  globalThis.VSD = globalThis.VSD || {};
+  globalThis.VSD.worldState = {
+    findStateIn,
+    fromCaptures,
+    discoverLiveState,
+    sleep,
+    fromStateEditor,
+    collectStateOnly
+  };
+})();

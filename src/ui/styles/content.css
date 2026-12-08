@@ -1,0 +1,171 @@
+/* Native Voyage smoked-glass capsule HUD & 60/120 FPS GPU-composited progress card (zero inline styles). */
+.vsd-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  min-width: 224px;
+  max-width: 390px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(15, 18, 22, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(230, 235, 240, 0.94);
+  font: 500 12.5px/1.4 var(--vsd-font-sans, Inter, system-ui, -apple-system, sans-serif);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  contain: layout style;
+  backface-visibility: hidden;
+  transition: opacity 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+/* Folded native Voyage top-bar smoked-glass capsule pill when idle (cool slate glass, matching unselected [Settings]) */
+.vsd-hud--folded {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 220px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--vsd-pill-bg, rgba(15, 18, 22, 0.76));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--vsd-pill-border, rgba(255, 255, 255, 0.11));
+  color: var(--vsd-pill-fg, rgba(230, 235, 240, 0.93));
+  font: 500 12.5px/1 var(--vsd-font-sans, Inter, system-ui, -apple-system, sans-serif);
+  opacity: 0.94;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+}
+
+.vsd-hud--folded:hover {
+  opacity: 1;
+  background: rgba(24, 29, 36, 0.88);
+  border-color: rgba(86, 176, 236, 0.45);
+}
+
+/* Voyage sky-blue selection ring highlight applies ONLY when user actively clicks/selects the pill (`pinnedOpen`) */
+.vsd-hud--selected {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 390px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--vsd-pill-active-bg, rgba(17, 23, 30, 0.94));
+  border: 1.5px solid rgba(86, 176, 236, 0.82);
+  color: var(--vsd-pill-active-fg, #eaf4fc);
+  font: 600 12.5px/1 var(--vsd-font-sans, Inter, system-ui, -apple-system, sans-serif);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+}
+
+/* Disable backdrop-filter blur re-rasterization while dragging for locked 60/120 FPS GPU movement */
+.vsd-hud--dragging {
+  cursor: grabbing !important;
+  opacity: 0.98;
+  will-change: transform;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(20, 18, 16, 0.95) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+}
+
+.vsd-hud--updated {
+  border-color: rgba(53, 199, 104, 0.52);
+  background: rgba(14, 22, 17, 0.90);
+}
+
+.vsd-hud--error {
+  border-color: rgba(229, 107, 103, 0.58);
+  background: rgba(36, 14, 15, 0.92);
+}
+
+.vsd-hud__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.vsd-hud__icon {
+  width: 13.5px;
+  height: 13.5px;
+  color: currentColor;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.vsd-hud__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #35c768;
+  box-shadow: 0 0 6px rgba(53, 199, 104, 0.55);
+}
+
+.vsd-hud--working .vsd-hud__dot {
+  background: #e2a057;
+  box-shadow: 0 0 8px rgba(226, 160, 87, 0.85);
+}
+
+.vsd-hud--error .vsd-hud__dot {
+  background: #e56b67;
+  box-shadow: 0 0 8px rgba(229, 107, 103, 0.85);
+}
+
+.vsd-hud__label {
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.vsd-hud--folded .vsd-hud__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vsd-progress-bar {
+  display: none;
+  width: 100%;
+  height: 3.5px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 248, 236, 0.10);
+  appearance: none;
+  pointer-events: none;
+}
+
+.vsd-hud--working .vsd-progress-bar {
+  display: block;
+}
+
+.vsd-progress-bar::-webkit-progress-bar {
+  background: rgba(255, 248, 236, 0.10);
+  border-radius: 999px;
+}
+
+.vsd-progress-bar::-webkit-progress-value {
+  background: linear-gradient(90deg, #d99b56, #f3efe6);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.vsd-progress-bar:not([value]) {
+  background: linear-gradient(90deg, rgba(255, 248, 236, 0.08) 25%, rgba(226, 160, 87, 0.65) 50%, rgba(255, 248, 236, 0.08) 75%);
+  background-size: 200% 100%;
+  animation: vsd-shimmer 1.3s infinite linear;
+}
+
+@keyframes vsd-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

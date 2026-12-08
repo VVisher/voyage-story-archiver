@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../styles/theme.css" />
+</head>
+<body class="picker-body">
+  <section class="card picker-card">
+    <h1 id="picker-title"></h1>
+    <p id="picker-desc" class="hint"></p>
+
+    <div id="picker-migrate-box" class="migrate-warn-box hidden">
+      <p id="picker-migrate-warn" class="migrate-warn-text"></p>
+      <div class="migrate-options">
+        <label class="check"><input id="mig-move" type="radio" name="mig-strategy" value="move" checked /> <span id="mig-move-label"></span></label>
+        <label class="check"><input id="mig-copy" type="radio" name="mig-strategy" value="copy" /> <span id="mig-copy-label"></span></label>
+        <label class="check"><input id="mig-empty" type="radio" name="mig-strategy" value="empty" /> <span id="mig-empty-label"></span></label>
+      </div>
+    </div>
+
+    <div class="actions actions--tight">
+      <button id="picker-grant" type="button" class="primary hidden"></button>
+      <button id="picker-choose" type="button" class="primary"></button>
+      <button id="picker-cancel" type="button"></button>
+    </div>
+  </section>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/i18n.js"></script>
+  <script src="../../shared/logger.js"></script>
+  <script src="../../backend/archive-store.js"></script>
+  <script src="../../backend/archive-migrator.js"></script>
+  <script src="../../backend/catalogue-store.js"></script>
+  <script src="../ui-theme.js"></script>
+  <script src="./picker.js"></script>
+</body>
+</html>
