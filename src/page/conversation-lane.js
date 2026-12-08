@@ -4,6 +4,7 @@
 
   const inFlightBySave = {};
   const lastSavedSigByKey = {};
+  const openSessionBySave = {};
   let warnedNeedGrant = false;
   let observer = null;
   let debounceTimer = null;
@@ -58,15 +59,36 @@
     if (!isConvEnabled(entry, settings)) return;
 
     const st = await deps.callHook({ type: 'status' }, null, V.STATUS_TIMEOUT_MS).then((d) => d && d.status, () => null);
-    if (!st || !st.activeConversation || !st.activeConversation.messageCount) return;
+    if (!st || !st.activeConversation || !st.activeConversation.messageCount) {
+      const closedSession = openSessionBySave[saveId];
+      if (closedSession && (!st || !st.activeConversation)) {
+        delete openSessionBySave[saveId];
+        captureClosedSummary(saveId, closedSession, entry, st, deps).catch(() => {});
+      }
+      return;
+    }
 
     const key = convKeyOf(st.activeConversation);
+    if (!openSessionBySave[saveId] || openSessionBySave[saveId].convKey !== key) {
+      const snap = await deps.callHook({ type: V.ACTION_COLLECT_CONV, options: { lockKey: st.lockKey } }).catch(() => null);
+      openSessionBySave[saveId] = {
+        convKey: key,
+        conv: (snap && snap.conversation) || st.activeConversation,
+        memoryKeys: (snap && snap.memoryKeys) || [],
+        openedAt: Date.now()
+      };
+    }
     if (lastSavedSigByKey[key] === st.activeConversation.signatureHash) return;
 
     inFlightBySave[saveId] = true;
     try {
       const conv = await collectStableConversation(st.lockKey, deps);
       if (!conv || currentSaveId() !== saveId) return;
+      const fallbackPlayer = (entry && entry.character && !/^[a-zA-Z0-9]{6,14}$/.test(entry.character)) ? entry.character : null;
+      if (!conv.playerName && fallbackPlayer) {
+        conv.playerName = fallbackPlayer;
+        conv.messages = (conv.messages || []).map((m) => (m.role === 'player' ? { ...m, speaker: fallbackPlayer } : m));
+      }
       const finalKey = convKeyOf(conv);
       if (lastSavedSigByKey[finalKey] === conv.signatureHash) return;
 
@@ -79,6 +101,7 @@
       if (reply && reply.ok && reply.res) {
         warnedNeedGrant = false;
         lastSavedSigByKey[finalKey] = conv.signatureHash;
+        if (openSessionBySave[saveId]) openSessionBySave[saveId].conv = conv;
         if (reply.res.addedCount > 0 || reply.res.editedCount > 0) {
           V.toastProgress.showSaveUpdate(reply.res);
         }
@@ -90,6 +113,43 @@
       V.logger.log('warn', 'conv-lane', `conversation sync error: ${err && err.message}`);
     } finally {
       inFlightBySave[saveId] = false;
+    }
+  }
+
+  async function captureClosedSummary(saveId, closedSession, entry, st, deps) {
+    const V = globalThis.VSD;
+    await new Promise((r) => setTimeout(r, V.CONV_SUMMARY_SETTLE_MS));
+    if (currentSaveId() !== saveId) return;
+    const sumReply = await deps.callHook({
+      type: V.ACTION_COLLECT_CONV_SUMMARY,
+      options: {
+        lockKey: st && st.lockKey,
+        sinceAt: closedSession.openedAt,
+        knownMemoryKeys: closedSession.memoryKeys,
+        npcName: closedSession.conv && closedSession.conv.npcName
+      }
+    }).catch(() => null);
+    const hit = sumReply && sumReply.summary;
+    if (!hit || !hit.summary) return;
+
+    const baseConv = closedSession.conv || {};
+    const convPayload = {
+      ...baseConv,
+      convKey: closedSession.convKey,
+      saveId,
+      summary: hit.summary,
+      summarySource: hit.source || 'state-memory',
+      capturedAt: hit.capturedAt || new Date().toISOString(),
+      messages: []
+    };
+    const preferredLabel = entry.customTitle || entry.character || baseConv.playerName || entry.title;
+    const reply = await deps.sendRuntime({
+      action: V.ACTION_ARCHIVE_CONV_ONLY,
+      conversation: convPayload,
+      options: { preferredLabel }
+    });
+    if (reply && reply.ok && reply.res && reply.res.summarySaved) {
+      V.toastProgress.showSaveUpdate(reply.res);
     }
   }
 

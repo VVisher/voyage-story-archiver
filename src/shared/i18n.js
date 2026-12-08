@@ -279,6 +279,7 @@
           parts.push(`Game State updated (+${r.stateResult.changeCount} diff → t${r.stateResult.turn})`);
         }
         if (r.conversationOnly) {
+          if (r.summarySaved && !r.addedCount) return `${r.npcName || 'Chat'}: Summary saved`;
           return `${r.npcName || 'Chat'}: ${r.addedCount ? `+${r.addedCount} msg saved` : `${r.totalMessages || 0} msgs verified`}`;
         }
         if (r.compactionEventsCount > 0) {

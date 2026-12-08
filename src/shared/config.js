@@ -20,6 +20,7 @@
     ACTION_SAVE: 'saveStory',
     ACTION_SAVE_STATE: 'saveStateOnly',
     ACTION_COLLECT_CONV: 'collectConversation',
+    ACTION_COLLECT_CONV_SUMMARY: 'collectConversationSummary',
     ACTION_SAVE_CONV: 'saveConversationOnly',
     ACTION_PROGRESS: 'progress',
     ACTION_TOAST: 'toast',
@@ -99,6 +100,7 @@
     RANGE_SOURCE_LIVE: 'live',
     MAX_TURN_DIFF_HISTORY_COUNT: 300,
     MAX_CONV_DIFF_HISTORY_COUNT: 200,
+    MAX_CONV_SUMMARY_CAPTURES_COUNT: 10,
 
     // URL & API patterns
     VOYAGE_URL_PATTERNS: ['https://voyage.io/*', 'https://*.voyage.io/*'],
@@ -159,6 +161,7 @@
     STATE_LANE_POLL_MS: 4500,
     CONV_LANE_SETTLE_MS: 1000,
     CONV_LANE_POLL_MS: 2500,
+    CONV_SUMMARY_SETTLE_MS: 2200,
 
     // Counts, bounds & formatting widths
     MAX_VOYAGE_CAPTURES_COUNT: 40,

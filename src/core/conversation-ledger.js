@@ -41,6 +41,7 @@
   }
 
   function computeConversationKey(conv) {
+    if (conv && conv.convKey) return conv.convKey;
     const npcPart = safeSlug(conv && conv.npcName, 32).toLowerCase();
     const anchor = (conv && conv.firstMessageHash) || `t${conv && conv.storyTurn != null ? conv.storyTurn : 0}`;
     return hashText(`${npcPart}|${anchor}`);
@@ -163,6 +164,22 @@
     const mdInitHeaderText = !hasExistingMd && mdChunks.length > 0
       ? formatConversationHeaderMarkdown(conv, identity, saveMeta)
       : '';
+    let summarySaved = false;
+    const summaryText = typeof conv.summary === 'string' ? conv.summary.trim() : '';
+    if (summaryText && (!existingMetaEntry || !existingMetaEntry.summaryRecorded)) {
+      jsonlLines.push(JSON.stringify({
+        type: 'summary',
+        index: null,
+        npcName: conv.npcName,
+        speaker: 'Summary',
+        text: summaryText,
+        source: conv.summarySource || 'state-memory',
+        recordedAt: nowIso
+      }));
+      mdChunks.push(`---\n\n## Conversation Summary\n\n${summaryText}\n\n`);
+      summarySaved = true;
+    }
+
     const metaEntry = {
       convKey: identity.convKey,
       stem: identity.stem,
@@ -177,6 +194,8 @@
         : (existingMetaEntry && existingMetaEntry.lastMessageHash) || null),
       totalMessages: Math.max(order.length + addedMessages.length, (conv.messages || []).length),
       diffCount: ((existingMetaEntry && existingMetaEntry.diffCount) || 0) + diffDocs.length,
+      summary: summaryText || (existingMetaEntry && existingMetaEntry.summary) || null,
+      summaryRecorded: Boolean(summarySaved || (existingMetaEntry && existingMetaEntry.summaryRecorded)),
       updatedAt: nowIso
     };
 
@@ -189,6 +208,7 @@
       mdAppendText: `${mdInitHeaderText}${mdChunks.join('')}`,
       addedCount: addedMessages.length,
       editedCount: diffDocs.length,
+      summarySaved,
       totalMessages: metaEntry.totalMessages,
       diffDocs,
       metaEntry

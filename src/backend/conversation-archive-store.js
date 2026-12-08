@@ -79,6 +79,7 @@
       storyTurn: conversation.storyTurn ?? null,
       addedCount: plan.addedCount,
       editedCount: plan.editedCount,
+      summarySaved: plan.summarySaved,
       totalMessages: plan.totalMessages,
       totalConversations: meta.totalConversations,
       firstMessageHash: plan.metaEntry.firstMessageHash

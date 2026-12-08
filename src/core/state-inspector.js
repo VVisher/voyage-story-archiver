@@ -91,28 +91,64 @@
     return null;
   }
 
+  function looksLikeEntityId(val) {
+    return typeof val === 'string' && /^[a-zA-Z0-9]{6,14}$/.test(val.trim()) && /[0-9]/.test(val) && /[a-z]/.test(val);
+  }
+
+  function readEntityCharName(v) {
+    if (!isObj(v)) return null;
+    for (const direct of [v.name, v.displayName, v.characterName]) {
+      if (typeof direct === 'string' && direct.trim()) return direct.trim();
+    }
+    if (isObj(v.components)) {
+      for (const compKey of ['Character', 'Player', 'Name', 'Identity']) {
+        const c = v.components[compKey];
+        if (isObj(c) && typeof c.name === 'string' && c.name.trim()) return c.name.trim();
+      }
+    }
+    return null;
+  }
+
+  function resolveCharacterNameById(state, rawIdOrName) {
+    const raw = typeof rawIdOrName === 'string' ? rawIdOrName.trim() : '';
+    if (isObj(state)) {
+      for (const map of [state.characters, isObj(state.entities) && state.entities.characters]) {
+        if (!isObj(map)) continue;
+        if (raw && isObj(map[raw])) {
+          const hit = readEntityCharName(map[raw]);
+          if (hit) return hit;
+        }
+      }
+    }
+    if (raw && !looksLikeEntityId(raw)) return raw;
+    const names = extractCharacterNames(state);
+    return names.find((n) => !looksLikeEntityId(n)) || null;
+  }
+
   /** Extract primary character name(s) across classic `characters` and ECS `entities.characters` / `playerMemories` / `turnData`. */
   function extractCharacterNames(state, partyInfo = null) {
     if (!isObj(state)) return [];
     const pickNames = (charMap) => Object.entries(charMap)
-      .map(([k, v]) => (isObj(v) && typeof v.name === 'string' && v.name.trim() ? v.name.trim() : k))
+      .map(([k, v]) => readEntityCharName(v) || (!looksLikeEntityId(k) ? k : null))
       .filter(Boolean);
     if (isObj(state.characters) && Object.keys(state.characters).length > 0) {
-      return pickNames(state.characters);
+      const names = pickNames(state.characters);
+      if (names.length > 0) return names;
     }
     if (isObj(state.entities) && isObj(state.entities.characters) && Object.keys(state.entities.characters).length > 0) {
-      return pickNames(state.entities.characters);
+      const names = pickNames(state.entities.characters);
+      if (names.length > 0) return names;
     }
     const info = partyInfo || inspectStateParty(state);
     if (info && info.memory && isObj(info.memory.playerMemories)) {
-      const memNames = Object.keys(info.memory.playerMemories).filter(Boolean);
+      const memNames = Object.keys(info.memory.playerMemories).filter((k) => Boolean(k) && !looksLikeEntityId(k));
       if (memNames.length > 0) return memNames;
     }
     if (info && Array.isArray(info.turnData)) {
       const actors = new Set();
       for (const entry of info.turnData) {
         if (entry && isObj(entry.playerInputs)) {
-          Object.keys(entry.playerInputs).forEach((k) => { if (k) actors.add(k); });
+          Object.keys(entry.playerInputs).forEach((k) => { if (k && !looksLikeEntityId(k)) actors.add(k); });
         }
       }
       if (actors.size > 0) return [...actors];
@@ -248,6 +284,8 @@
     highestTick,
     lowestTick,
     extractCharacterNames,
+    resolveCharacterNameById,
+    looksLikeEntityId,
     extractStateMemories,
     mergeRagMemories,
     extractStateCompactedSummaries

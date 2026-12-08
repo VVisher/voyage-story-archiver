@@ -174,4 +174,31 @@ module.exports = async function runV42ConversationTests(VSD, makeFsDirHandle, tm
   if (updatedCat['109594']) {
     assert.strictEqual(updatedCat['109594'].saveConversations, false);
   }
+
+  // 8. End-of-conversation summary append + idempotency
+  const rSum = await VSD.conversationArchiveStore.writeConversationArchive(rootHandle, {
+    saveMeta: { saveId: '109594', character: 'Baier' },
+    conversation: {
+      saveId: '109594', convKey: r1.convKey, npcName: 'Miri', playerName: 'Baier',
+      summary: 'Baier and Miri agreed to inspect the silver-leaf vials after sundown.',
+      summarySource: 'state-memory',
+      messages: []
+    }
+  });
+  assert.strictEqual(rSum.summarySaved, true);
+  assert(fs.readFileSync(mdPath, 'utf8').includes('## Conversation Summary'));
+  const rSumDup = await VSD.conversationArchiveStore.writeConversationArchive(rootHandle, {
+    saveMeta: { saveId: '109594', character: 'Baier' },
+    conversation: {
+      saveId: '109594', convKey: r1.convKey, npcName: 'Miri', playerName: 'Baier',
+      summary: 'Duplicate summary',
+      messages: []
+    }
+  });
+  assert.strictEqual(rSumDup.summarySaved, false);
+
+  // 9. Resolve ECS entity UUID (`dqa5bEqA`) -> real character name (`Lisandre`)
+  const ecsChars = { entities: { characters: { dqa5bEqA: { components: { Character: { name: 'Lisandre' } } } } } };
+  assert.strictEqual(VSD.stateInspector.resolveCharacterNameById(ecsChars, 'dqa5bEqA'), 'Lisandre');
+  assert.deepStrictEqual(VSD.stateInspector.extractCharacterNames(ecsChars), ['Lisandre']);
 };

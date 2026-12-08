@@ -56,14 +56,17 @@
       }
       return;
     }
-    if (type === V.ACTION_COLLECT_CONV) {
-      const t = V.i18n.t;
-      const opts = options || {};
+    if (type === V.ACTION_COLLECT_CONV || type === V.ACTION_COLLECT_CONV_SUMMARY) {
       try {
-        if (opts.lockKey && opts.lockKey !== currentLockKey()) throw new Error(t('pageChanged'));
-        if (opts.pageUuid && opts.pageUuid !== PAGE_UUID) throw new Error(t('pageChanged'));
-        const conversation = V.worldConversation ? V.worldConversation.readActiveConversation() : null;
-        window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, conversation }, '*');
+        const opts = options || {};
+        if (opts.lockKey && opts.lockKey !== currentLockKey()) throw new Error(V.i18n.t('pageChanged'));
+        if (opts.pageUuid && opts.pageUuid !== PAGE_UUID) throw new Error(V.i18n.t('pageChanged'));
+        const WC = V.worldConversation;
+        if (type === V.ACTION_COLLECT_CONV) {
+          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, conversation: WC ? WC.readActiveConversation() : null, memoryKeys: WC ? WC.snapshotMemoryKeys() : [] }, '*');
+        } else {
+          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, summary: WC ? WC.collectConversationSummary(opts) : null }, '*');
+        }
       } catch (error) {
         window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, error: String(error.message || error) }, '*');
       }
@@ -131,9 +134,13 @@
   }
 
   function captureVoyageText(url, statusCode, text) {
-    if (!text || (!url.includes(V.VOYAGE_API_PATH) && !text.includes('"parties"') && !text.includes('"entities"'))) return;
+    if (!text) return;
     let body = text;
     try { body = JSON.parse(text); } catch (_) { /* keep raw text */ }
+    if (V.worldConversation && typeof V.worldConversation.recordNetworkSummaryCandidate === 'function') {
+      V.worldConversation.recordNetworkSummaryCandidate(url, body);
+    }
+    if (!url.includes(V.VOYAGE_API_PATH) && !text.includes('"parties"') && !text.includes('"entities"')) return;
     V.worldSave.capture(url, statusCode, body);
   }
 
@@ -299,14 +306,17 @@
       }
       return;
     }
-    if (type === V.ACTION_COLLECT_CONV) {
-      const t = V.i18n.t;
-      const opts = options || {};
+    if (type === V.ACTION_COLLECT_CONV || type === V.ACTION_COLLECT_CONV_SUMMARY) {
       try {
-        if (opts.lockKey && opts.lockKey !== currentLockKey()) throw new Error(t('pageChanged'));
-        if (opts.pageUuid && opts.pageUuid !== PAGE_UUID) throw new Error(t('pageChanged'));
-        const conversation = V.worldConversation ? V.worldConversation.readActiveConversation() : null;
-        window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, conversation }, '*');
+        const opts = options || {};
+        if (opts.lockKey && opts.lockKey !== currentLockKey()) throw new Error(V.i18n.t('pageChanged'));
+        if (opts.pageUuid && opts.pageUuid !== PAGE_UUID) throw new Error(V.i18n.t('pageChanged'));
+        const WC = V.worldConversation;
+        if (type === V.ACTION_COLLECT_CONV) {
+          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, conversation: WC ? WC.readActiveConversation() : null, memoryKeys: WC ? WC.snapshotMemoryKeys() : [] }, '*');
+        } else {
+          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, summary: WC ? WC.collectConversationSummary(opts) : null }, '*');
+        }
       } catch (error) {
         window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, error: String(error.message || error) }, '*');
       }

@@ -160,6 +160,90 @@
     };
   }
 
+  const networkSummaryCaptures = [];
+
+  function resolvePlayerName(domPlayer) {
+    const V = globalThis.VSD;
+    const SI = V && V.stateInspector;
+    const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
+      ? V.worldState.discoverLiveState()
+      : null;
+    if (found && found.state && SI && typeof SI.resolveCharacterNameById === 'function') {
+      const resolved = SI.resolveCharacterNameById(found.state, domPlayer);
+      if (resolved) return resolved;
+    }
+    if (domPlayer && !(SI && SI.looksLikeEntityId && SI.looksLikeEntityId(domPlayer))) return domPlayer;
+    return null;
+  }
+
+  function snapshotMemoryKeys() {
+    const V = globalThis.VSD;
+    const SI = V && V.stateInspector;
+    const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
+      ? V.worldState.discoverLiveState()
+      : null;
+    if (!found || !found.state || !SI) return [];
+    const info = SI.inspectStateParty(found.state);
+    if (!info || !info.memory) return [];
+    return SI.extractStateMemories(info.memory).map((m) => SI.hashText(`${m.id || ''}|${m.text}`));
+  }
+
+  function findSummaryStrings(node, depth = 0, out = []) {
+    if (!node || typeof node !== 'object' || depth > 5) return out;
+    if (Array.isArray(node)) {
+      for (const x of node) findSummaryStrings(x, depth + 1, out);
+      return out;
+    }
+    for (const key of ['conversationSummary', 'summary', 'memorySummary', 'narrativeSummary']) {
+      if (typeof node[key] === 'string' && node[key].trim().length >= 20) out.push(node[key].trim());
+    }
+    for (const [k, v] of Object.entries(node)) {
+      if (v && typeof v === 'object' && /conv|summary|memor|end|finish|result|data/i.test(k)) {
+        findSummaryStrings(v, depth + 1, out);
+      }
+    }
+    return out;
+  }
+
+  function recordNetworkSummaryCandidate(url, body) {
+    const V = globalThis.VSD;
+    if (!body || typeof body !== 'object') return;
+    if (!/conv|summary|memor|graphql/i.test(String(url || '')) && !JSON.stringify(body).includes('Summary')) return;
+    const hits = findSummaryStrings(body);
+    if (hits.length === 0) return;
+    for (const text of hits) {
+      networkSummaryCaptures.push({ at: Date.now(), url: String(url || ''), text });
+    }
+    while (networkSummaryCaptures.length > (V.MAX_CONV_SUMMARY_CAPTURES_COUNT || 10)) {
+      networkSummaryCaptures.shift();
+    }
+  }
+
+  function collectConversationSummary({ sinceAt = 0, knownMemoryKeys = [], npcName = '' } = {}) {
+    const V = globalThis.VSD;
+    const SI = V && V.stateInspector;
+    const known = new Set(knownMemoryKeys || []);
+    const npcLower = String(npcName || '').toLowerCase();
+
+    const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
+      ? V.worldState.discoverLiveState()
+      : null;
+    if (found && found.state && SI) {
+      const info = SI.inspectStateParty(found.state);
+      const memories = info && info.memory ? SI.extractStateMemories(info.memory) : [];
+      const added = memories.filter((m) => !known.has(SI.hashText(`${m.id || ''}|${m.text}`)));
+      const hit = (npcLower && added.find((m) => m.text.toLowerCase().includes(npcLower)))
+        || added[added.length - 1];
+      if (hit && hit.text) return { summary: hit.text.trim(), source: 'state-memory', capturedAt: new Date().toISOString() };
+    }
+
+    const cutoff = sinceAt ? sinceAt - 4000 : 0;
+    const netHits = networkSummaryCaptures.filter((c) => c.at >= cutoff);
+    const netPick = (npcLower && netHits.find((c) => c.text.toLowerCase().includes(npcLower))) || netHits[netHits.length - 1];
+    if (netPick) return { summary: netPick.text, source: 'network', capturedAt: new Date().toISOString() };
+    return null;
+  }
+
   function readActiveConversation() {
     const V = globalThis.VSD;
     const dialog = findOpenConversationDialog();
@@ -170,7 +254,8 @@
     const domPlayer = V.worldDom && typeof V.worldDom.readDomPlayerName === 'function'
       ? V.worldDom.readDomPlayerName()
       : null;
-    const messages = extractMessages(scrollEl, npcName, domPlayer);
+    const playerName = resolvePlayerName(domPlayer);
+    const messages = extractMessages(scrollEl, npcName, playerName);
     const portraitImg = dialog.querySelector(`${V.UI_SELECTORS.CONV_PORTRAIT_BTN} img`);
     const storyTurn = V.worldDom && typeof V.worldDom.latestVisibleTurn === 'function'
       ? V.worldDom.latestVisibleTurn()
@@ -179,7 +264,7 @@
     return {
       saveId: new URLSearchParams(location.search).get('saveId') || null,
       npcName,
-      playerName: domPlayer,
+      playerName,
       portraitUrl: portraitImg ? portraitImg.src : null,
       storyTurn,
       messageCount: messages.length,
@@ -199,6 +284,9 @@
     extractNpcName,
     extractBubbleContent,
     readActiveConversation,
-    summarizeActiveConversation
+    summarizeActiveConversation,
+    snapshotMemoryKeys,
+    recordNetworkSummaryCandidate,
+    collectConversationSummary
   };
 })();
