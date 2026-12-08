@@ -1,37 +1,49 @@
 # Changelog
 
-## 4.3
-- Added: **Changes** tab in the popup showing release history (data in `src/shared/changelog-data.js`).
-- Changed: popup widened to 460px; project is now standalone.
+Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
+The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
-## 4.2
-- Added: parallel NPC Conversations lane (`conversations/`, `conv-diff/`), Quicksave card, and Catalogue `CONV ON/OFF` + `Save Chat`.
+## 4.3 - In-app changelog
+- Added: Changes tab in the popup showing release history, read straight from this file.
+- Changed: Now maintained as a standalone project with its own repository.
+- Changed: Popup widened to 460px so all tabs fit.
 
-## 4.1
-- Fixed: `compaction-diff/` only for true compaction walls; legacy artifact cleanup; `alpha.voyage.io` prose/footer hygiene.
-- Changed: OG Voyage slate + cerulean theme with optional Warm toggle.
+## 4.2 - NPC Conversations lane
+- Added: Open NPC chats are archived live to conversations/ (.jsonl + .md) before Voyage condenses them.
+- Added: Edited or regenerated messages are kept as reversible conv-diff/ files.
+- Added: Conversations card in Quicksave and CONV ON/OFF + Save Chat in Catalogue.
 
-## 4.0
-- Added: parallel Game State lane, split Quicksave cards, baseline-gated `manual/` range extractor.
-- Fixed: false compaction wall detection; HUD idle vs. selected highlight; live `gameState` discovery.
+## 4.1 - Hygiene and OG theme
+- Fixed: compaction-diff/ is only written for true compaction walls; bogus legacy files are cleaned up.
+- Fixed: alpha.voyage.io prose and collapsed-footer noise no longer creates false turn diffs.
+- Changed: OG Voyage slate and cerulean theme, with an optional Warm toggle.
 
-## 3.9
-- Changed: native Voyage smoked-glass design and live CSS token sync.
+## 4.0 - Parallel lanes and manual range
+- Added: Game State saves in its own parallel lane so fast turns never wait on it.
+- Added: Custom turn range extractor writing to manual/, gated behind a baseline scan.
+- Fixed: False compaction wall on short campaigns; HUD highlight only when selected.
 
-## 3.8
-- Fixed: HUD drag lag and position persistence; popup/picker visual issues.
+## 3.9 - Native Voyage look
+- Changed: Popup and HUD restyled with Voyage smoked-glass tokens sampled from the live page.
 
-## 3.7
-- Added: full wind-back fix, 3-zone compaction/live/preserved view, tracker statuses, rename/delete, folder migration.
+## 3.8 - HUD drag and polish
+- Fixed: HUD drag lag and position not saving.
+- Fixed: Popup and picker layout issues found in a visual audit.
 
-## 3.6
-- Added: Quicksave vs. multi-story Catalogue with queued baselines.
+## 3.7 - Zones, statuses and folder move
+- Added: Compaction wall / Full currently / Full preserved breakdown per story.
+- Added: Pause, Rename, Delete, Missing status, and safe archive folder migration.
+- Fixed: Wind-back now reliably reaches the earliest reachable turn.
 
-## 3.5
-- Added: append-only `turns.jsonl`, byte-append `story.md`, reversible `turn-diff/`.
+## 3.6 - Catalogue
+- Added: Quicksave vs. multi-story Catalogue with queued baselines and Lock All Open.
 
-## 3.0 â€“ 3.4
-- Modular architecture, i18n, compaction-floor baselining, offscreen folder host, live React state probe, draggable HUD, `compaction-diff/`.
+## 3.5 - Append-only archive
+- Added: Untouched 1:1 turns.jsonl, byte-append story.md, and reversible turn-diff/.
 
-## 2.x
-- Archive directory picker, 1:1 state + `gst-diff/`, saveId auto-append, clean JSON/Markdown/text formatters, Log tab.
+## 3.0 to 3.4 - Foundations
+- Added: Modular architecture, i18n, compaction-floor baselining, and offscreen folder host.
+- Added: Live React state probe, draggable HUD, and compaction-diff/ ledger.
+
+## 2.x - Early releases
+- Added: Archive folder picker, 1:1 game state with gst-diff/, auto-append per story, Log tab.

@@ -8,11 +8,13 @@ const assert = require('assert');
 const VALID_KINDS = new Set(['added', 'fixed', 'changed']);
 
 module.exports = function runV43ChangelogTests(VSD, extRoot) {
-  const data = require(path.join(extRoot, 'src/shared/changelog-data.js'));
-  assert(data.RELEASES.length > 0, 'release list must not be empty');
-  assert.strictEqual(data.RELEASES[0].version, VSD.VERSION, 'newest release must match VSD.VERSION');
-  assert.strictEqual(data.RELEASES.filter((r) => r.latest).length, 1, 'exactly one latest release');
-  for (const rel of data.RELEASES) {
+  const parser = require(path.join(extRoot, 'src/shared/changelog-parser.js'));
+  const md = fs.readFileSync(path.join(extRoot, 'CHANGELOG.md'), 'utf8');
+  const releases = parser.parseChangelog(md);
+  assert(releases.length >= 10, `expected >= 10 parsed releases, got ${releases.length}`);
+  assert.strictEqual(releases[0].version, VSD.VERSION, 'newest CHANGELOG.md release must match VSD.VERSION');
+  assert.strictEqual(releases.filter((r) => r.latest).length, 1, 'exactly one latest release');
+  for (const rel of releases) {
     assert(rel.title && rel.items.length > 0, `release ${rel.version} needs title and items`);
     for (const it of rel.items) {
       assert(VALID_KINDS.has(it.kind), `bad kind in ${rel.version}: ${it.kind}`);

@@ -27,10 +27,29 @@
     return card;
   }
 
-  function render(listHost, subheadEl) {
+  let cachedReleases = null;
+
+  async function loadReleases(V) {
+    if (cachedReleases) return cachedReleases;
+    const url = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL)
+      ? chrome.runtime.getURL('CHANGELOG.md')
+      : '../../../CHANGELOG.md';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const md = await resp.text();
+    cachedReleases = V.changelogParser.parseChangelog(md);
+    return cachedReleases;
+  }
+
+  async function render(listHost, subheadEl) {
     const V = globalThis.VSD;
     subheadEl.textContent = V.i18n.t('changesSubhead', V.VERSION);
-    listHost.replaceChildren(...V.changelogData.RELEASES.map(buildRelease));
+    try {
+      const releases = await loadReleases(V);
+      listHost.replaceChildren(...releases.map(buildRelease));
+    } catch (err) {
+      listHost.replaceChildren(el('p', 'hint', V.i18n.t('failed', err.message)));
+    }
   }
 
   globalThis.VSD = globalThis.VSD || {};
