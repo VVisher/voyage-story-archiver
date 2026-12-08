@@ -1,41 +1,100 @@
-# Voyage Story Archiver
+<p align="center">
+  <img src="extension/icon.png" width="96" height="96" alt="Voyage Story Archiver Icon" />
+</p>
 
-A local-first Chrome (MV3) extension that archives your [Voyage](https://voyage.io) stories to disk — losslessly, append-only, and without ever blocking gameplay.
+<h1 align="center">Voyage Story Archiver</h1>
+
+<p align="center">
+  <strong>Local-first Chrome/Chromium archive suite for <a href="https://voyage.io">Voyage</a> stories, game states, and live NPC conversations.</strong><br/>
+  Zero-loss append-only ledgers · Reversible JSON diffs · Non-blocking parallel lanes
+</p>
+
+---
+
+## Repository Structure
+
+```
+voyage-story-archiver/
+├── README.md           # Monorepo overview & installation guide
+├── package.json        # Root test script (`npm test`)
+└── extension/          # Unpacked Chromium MV3 extension (`Load unpacked` this folder)
+    ├── manifest.json
+    ├── icon.png
+    ├── CHANGELOG.md    # Single source of truth for the in-app Changes tab
+    ├── src/
+    └── tests/
+```
+
+---
 
 ## Features
 
-Three independent parallel lanes, so rapid turns or **Continue** never wait on each other:
+Three independent parallel write lanes ensure rapid turns or clicking **Continue** never block or wait on heavier state diffs:
 
-| Lane | Output |
-|---|---|
-| **Story Prose** | `turns.jsonl` (1:1 raw, append-only), `story.md` / `story.txt`, `compacted_summaries.md`, reversible `turn-diff/`, `compaction-diff/` |
-| **Game State** | `state_latest.json` (untouched 1:1), `state_meta.json`, reversible `gst-diff/` |
-| **NPC Conversations** | `conversations/conv_tXXXX_<Npc>_<key>.jsonl` + `.md`, reversible `conv-diff/` |
+| Lane | On-Disk Output | Purpose |
+|---|---|---|
+| **Story Prose** | `turns.jsonl`, `story.md`, `story.txt`, `compacted_summaries.md`, `turn-diff/`, `compaction-diff/` | Untouched 1:1 per-turn payloads, clean Markdown with `<!-- vsd:player / response / updates -->` seams, and per-beat wind-back harvesting past compaction traps |
+| **Game State** | `state_latest.json`, `state_meta.json`, `gst-diff/` | 1:1 pristine game state snapshots with forward/backward diffs |
+| **NPC Conversations** | `conversations/conv_tXXXX_<Npc>_<key>.jsonl` + `.md`, `conv-diff/` | Live-streamed NPC chat transcripts + end-of-conversation summaries captured before Voyage condenses and discards the modal |
 
-Also: resilient wind-back to the compaction floor, baseline-gated custom turn-range extractor (`manual/`), multi-story Catalogue with per-lane toggles, draggable HUD capsule, and an OG Voyage slate theme (optional warm Ember).
+Plus:
+- **On-Page Turn Pill & Drawer UI:** A 60/120 FPS draggable smoked-glass pill (`Turn N · GST`) that unfolds the full 4-tab UI (`Quicksave | Catalogue | Log | Changes`) right inside the page.
+- **Custom Turn Range (`manual/`):** Baseline-gated `From → To` turn extractor for exporting clean standalone `.md`/`.json`/`.txt` slices (e.g. for custom re-compaction).
+- **Multi-Story Catalogue:** Per-story `Active`/`Missing`/`Paused` tracking, 3-zone compaction/live/preserved metrics, and safe archive folder migration.
 
-## Install (unpacked)
+---
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select this folder.
-3. Open the popup, choose an archive folder, and grant access (re-grant once after a browser restart).
-4. Refresh any open `voyage.io` story tabs.
+## Installation (Chromium / Chrome / Edge / Brave)
 
-## Archive layout
+1. **Download this repository**
+   - Either clone with Git:
+     ```bash
+     git clone https://github.com/VVisher/voyage-story-archiver.git
+     ```
+   - Or click **Code → Download ZIP** on GitHub and extract it anywhere on disk.
+2. Open your browser's extensions page:
+   - Chrome: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Brave: `brave://extensions`
+3. Enable **Developer mode** (toggle in the top-right corner).
+4. Click **Load unpacked** and select the **`extension/`** subfolder inside `voyage-story-archiver` (the folder containing `manifest.json`).
+5. Open any story on [voyage.io](https://voyage.io) (and refresh any previously open tabs with `F5`):
+   - Click the floating **`Turn N`** pill on the page (or the toolbar icon) to open the Archiver UI.
+   - Choose a local **Archive folder on disk** (or select a Downloads option) and grant write access.
+   - After a browser restart, click **Grant access** once when prompted to resume background writes.
+
+---
+
+## Archive Folder Layout
+
+Each tracked story is stored cleanly under `<ArchiveRoot>/<saveId>_<Character>/`:
 
 ```
-<ArchiveRoot>/<saveId>_<Character>/
-  turns.jsonl  turns_meta.json  story.json  story.md  story.txt
-  compacted_summaries.md
-  state_latest.json  state_meta.json
-  turn-diff/  compaction-diff/  gst-diff/  conv-diff/
-  conversations/  manual/
+<saveId>_<Character>/
+├── turns.jsonl              # Append-only 1:1 raw turns
+├── turns_meta.json          # Turn UUIDs, hashes, and diff ledger
+├── story.json               # Metadata, compaction ledger, and RAG memories
+├── story.md / story.txt     # Clean prose with viewer seams
+├── compacted_summaries.md   # Flat prose of Voyage summary blocks + revisions
+├── state_latest.json        # Latest 1:1 pristine gameState
+├── state_meta.json          # State UUIDs and diff chain
+├── turn-diff/               # Reversible turn mutation/upgrade patches
+├── compaction-diff/         # Compaction-wall rollup & shift records
+├── gst-diff/                # Reversible gameState diffs
+├── conversations/           # Live NPC chat transcripts + summaries + conv-diff/
+└── manual/                  # Standalone custom turn-range exports
 ```
 
-## Development
+---
 
-```
-npm test      # node tests/run-tests.js
+## Development & Tests
+
+Run the full Node architecture, static lint, and ledger test suite from the repo root:
+
+```bash
+npm test
+# or directly:
+node extension/tests/run-tests.js
 ```
 
-Source modules are capped at 340 lines, with no inline styles and all UI text in `src/shared/i18n.js`. See [CHANGELOG.md](CHANGELOG.md).
+All release notes live in [extension/CHANGELOG.md](extension/CHANGELOG.md) (rendered directly by the popup's **Changes** tab).

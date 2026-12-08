@@ -2,5 +2,7 @@
   "name": "voyage-story-archiver",
   "version": "4.4.0",
   "private": true,
-  "scripts": { "test": "node tests/run-tests.js" }
+  "scripts": {
+    "test": "node extension/tests/run-tests.js"
+  }
 }
