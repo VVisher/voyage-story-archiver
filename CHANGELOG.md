@@ -5,6 +5,7 @@ The popup's **Changes** tab renders this file directly, so this is the only plac
 
 ## 4.3 - In-app changelog
 - Added: Changes tab in the popup showing release history, read straight from this file.
+- Fixed: Strip legacy `🙂︎` spacer glyph lines (and Windows-1252 `ðŸ™‚ï¸Ž` mojibake) from new and previously saved story.md / story.txt files.
 - Changed: Now maintained as a standalone project with its own repository.
 - Changed: Popup widened to 460px so all tabs fit.
 

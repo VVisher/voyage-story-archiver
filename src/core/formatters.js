@@ -4,7 +4,7 @@
 
   const TRAILING_CHROME_RE = /\nTurn\s+\d+\b[\s\S]*$/i;
   const ICON_LIGATURE_LINE_RE = /^w_[a-z0-9_]+$/i;
-  const INLINE_SPACER_GLYPH_RE = /\uD83D\uDE42\uFE0E?/gu;
+  const INLINE_SPACER_GLYPH_RE = /(?:\uD83D\uDE42\uFE0E?|\u00F0\u0178\u2122\u201A(?:\u00EF\u00B8\u017D)?)/gu;
   const SPACER_GLYPH_LINE_RE = /^(?:[\uE000-\uF8FF]|\uFE0E|\s)+$/u;
   const NOISE_BUTTON_LINE_RE = /^More actions$/i;
   const TOOLTIP_NOISE_LINE_RE = /^(?:Open|in your inventory)$/i;

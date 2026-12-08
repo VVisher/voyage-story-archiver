@@ -134,9 +134,10 @@
 
   async function writeProseWithSelfHeal(storyDir, filename, existingText, isMarkdown, renderOpts, hasTrueCompaction) {
     const TL = globalThis.VSD.turnLedger;
-    const baseText = (!hasTrueCompaction && existingText)
-      ? TL.stripBogusCompactedSection(existingText, isMarkdown)
-      : existingText;
+    let baseText = existingText ? TL.stripLegacySpacerGlyphs(existingText) : existingText;
+    if (!hasTrueCompaction && baseText) {
+      baseText = TL.stripBogusCompactedSection(baseText, isMarkdown);
+    }
     const healedPrefix = existingText !== null && existingText !== undefined && baseText !== existingText;
     const plan = TL.buildProseUpdate(baseText, { isMarkdown, ...renderOpts });
     if (healedPrefix && plan.mode === 'noop') {

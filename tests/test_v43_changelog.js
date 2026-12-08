@@ -27,4 +27,8 @@ module.exports = function runV43ChangelogTests(VSD, extRoot) {
   for (const id of ['tab-changes', 'view-changes', 'changes-list', 'changes-subhead']) {
     assert(html.includes(`id="${id}"`), `popup.html missing #${id}`);
   }
+  const parsedMojibake = VSD.formatters.parseDomTurn('Line one.\n\n\u00F0\u0178\u2122\u201A\u00EF\u00B8\u017D\n\n\uD83D\uDE42\uFE0E\n\nLine two.');
+  assert.strictEqual(parsedMojibake.narrative, 'Line one.\n\nLine two.');
+  const healed = VSD.turnLedger.stripLegacySpacerGlyphs('First.\n\n\uD83D\uDE42\uFE0E\n\n\u00F0\u0178\u2122\u201A\u00EF\u00B8\u017D\n\nSecond.');
+  assert.strictEqual(healed, 'First.\n\nSecond.');
 };

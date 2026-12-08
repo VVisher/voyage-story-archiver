@@ -317,6 +317,12 @@
     return existingText.replace(/(?:\r?\n-{10,}\r?\n\r?\n)?=== Compacted Earlier Story[^\r\n]*===[\s\S]*?(?=\r?\n-{10,}\r?\n\r?\n=== Turn \d+ ===)/, '');
   }
 
+  /** Strip legacy pre-v4.1 spacer glyph lines (`🙂︎` or its Win-1252 mojibake) from saved prose. */
+  function stripLegacySpacerGlyphs(text) {
+    if (!text || typeof text !== 'string') return text;
+    return text.replace(/(?:\r?\n)?[ \t]*(?:\uD83D\uDE42\uFE0E?|\u00F0\u0178\u2122\u201A(?:\u00EF\u00B8\u017D)?)[ \t]*(?:\r?\n)?/gu, '\n').replace(/\n{3,}/g, '\n\n');
+  }
+
   globalThis.VSD = globalThis.VSD || {};
   globalThis.VSD.turnLedger = {
     extractPristineTurn,
@@ -324,6 +330,7 @@
     buildActiveMap,
     planTurnArchiveWrite,
     buildProseUpdate,
-    stripBogusCompactedSection
+    stripBogusCompactedSection,
+    stripLegacySpacerGlyphs
   };
 })();
