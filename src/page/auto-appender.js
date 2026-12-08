@@ -37,14 +37,20 @@
     if (deps.isWorkerTab() || deps.isBusy() || settling) return;
     const saveId = currentSaveId();
     if (!saveId) {
-      V.toastProgress.syncTrackedState({ tracked: false, saveId: null });
+      V.toastProgress.syncTrackedState({ tracked: false, onStoryPage: false, saveId: null });
       return;
     }
 
     const stored = await chrome.storage.local.get([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
     const entry = (stored[V.CATALOGUE_KEY] || {})[saveId];
     if (!entry || !entry.enabled) {
-      V.toastProgress.syncTrackedState({ tracked: false, saveId });
+      const st = await deps.callHook({ type: 'status' }, null, V.STATUS_TIMEOUT_MS).then((d) => d && d.status, () => null);
+      V.toastProgress.syncTrackedState({
+        tracked: false,
+        onStoryPage: true,
+        saveId,
+        lastTurn: st && st.latestTurn !== undefined ? st.latestTurn : null
+      });
       return;
     }
 

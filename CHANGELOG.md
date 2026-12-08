@@ -3,6 +3,10 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.4 - In-page pill drawer UI
+- Added: Clicking the draggable on-page Turn pill unfolds the full 4-tab Archiver UI inside a viewport-smart iframe drawer (closes on Escape, outside click, or re-clicking the pill).
+- Changed: The Turn pill now appears quietly on any Voyage play page even before tracking in Catalogue.
+
 ## 4.3 - In-app changelog
 - Added: Changes tab in the popup showing release history, read straight from this file.
 - Fixed: Strip legacy `🙂︎` spacer glyph lines (and Windows-1252 `ðŸ™‚ï¸Ž` mojibake) from new and previously saved story.md / story.txt files.

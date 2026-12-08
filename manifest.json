@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Voyage Story Archiver",
-  "version": "4.3",
+  "version": "4.4",
   "description": "Archives Voyage (voyage.io) stories and compacted summaries in flat prose, with 1:1 pristine state, reversible gst-diff/, and per-saveId auto-append.",
   "content_scripts": [
     {
@@ -46,15 +46,35 @@
         "src/shared/config.js",
         "src/shared/i18n.js",
         "src/shared/logger.js",
+        "src/shared/changelog-parser.js",
+        "src/core/range-and-paths.js",
+        "src/core/state-inspector.js",
+        "src/core/compaction.js",
         "src/core/formatters.js",
         "src/core/state-diff.js",
         "src/core/conversation-ledger.js",
+        "src/backend/archive-store.js",
+        "src/backend/catalogue-store.js",
+        "src/backend/manual-range-store.js",
         "src/page/voyage-theme-sync.js",
         "src/page/hud-position.js",
+        "src/page/hud-drawer.js",
         "src/page/toast-progress.js",
         "src/page/auto-appender.js",
         "src/page/state-sync-lane.js",
-        "src/page/conversation-lane.js"
+        "src/page/conversation-lane.js",
+        "src/ui/ui-theme.js",
+        "src/ui/styles/theme.css",
+        "src/ui/popup/popup.html",
+        "src/ui/popup/popup.js",
+        "src/ui/popup/tab-scanner.js",
+        "src/ui/popup/export-runner.js",
+        "src/ui/popup/range-card.js",
+        "src/ui/popup/catalogue-item-card.js",
+        "src/ui/popup/catalogue-view.js",
+        "src/ui/popup/log-view.js",
+        "src/ui/popup/changelog-view.js",
+        "CHANGELOG.md"
       ],
       "matches": ["https://voyage.io/*", "https://*.voyage.io/*"]
     }

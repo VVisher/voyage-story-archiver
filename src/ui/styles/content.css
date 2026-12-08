@@ -120,6 +120,34 @@
   box-shadow: 0 0 8px rgba(229, 107, 103, 0.85);
 }
 
+.vsd-hud--untracked .vsd-hud__dot {
+  background: #7f8c9a;
+  box-shadow: none;
+}
+
+.vsd-hud-drawer {
+  position: fixed;
+  z-index: 2147483647;
+  display: none;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(86, 176, 236, 0.45);
+  background: #0f1216;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.68);
+}
+
+.vsd-hud-drawer--open {
+  display: block;
+}
+
+.vsd-hud-drawer__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0f1216;
+}
+
 .vsd-hud__label {
   font-weight: 500;
   word-break: break-word;

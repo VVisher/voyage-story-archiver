@@ -252,7 +252,8 @@
         return `Archived ${r.totalTurns} turns (${span})${delta}${tDiff}${comp}${compDelta}${st}`;
       },
       hudGripSymbol: '⋮⋮',
-      hudTooltip: 'Drag to move anywhere · Click to expand or fold',
+      hudDrawerTitle: 'Voyage Story Archiver',
+      hudTooltip: 'Drag to move anywhere · Click to open Archiver UI',
       hudStripeIdle: (turn, hasState) => {
         if (turn === null || turn === undefined) return 'Archiver';
         return `Turn ${turn}${hasState ? ' · GST' : ''}`;

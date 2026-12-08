@@ -5,6 +5,9 @@
 
   const V = globalThis.VSD;
   const t = V.i18n.t;
+  if (typeof location !== 'undefined' && location.search.includes('embedded=1')) {
+    document.documentElement.classList.add('is-embedded');
+  }
   const $ = (id) => document.getElementById(id);
   const log = (level, text) => V.logger.log(level, 'popup', text);
 

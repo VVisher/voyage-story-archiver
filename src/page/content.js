@@ -16,7 +16,8 @@
       loadModule('src/core/state-diff.js'),
       loadModule('src/core/conversation-ledger.js'),
       loadModule('src/page/voyage-theme-sync.js'),
-      loadModule('src/page/hud-position.js')
+      loadModule('src/page/hud-position.js'),
+      loadModule('src/page/hud-drawer.js')
     ]))
     .then(() => Promise.all([
       loadModule('src/page/toast-progress.js'),

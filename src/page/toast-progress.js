@@ -11,6 +11,7 @@
     mode: 'hidden', // 'hidden' | 'idle' | 'working' | 'flash'
     pinnedOpen: false,
     tracked: false,
+    onStoryPage: false,
     saveId: null,
     lastTurn: null,
     hasState: false,
@@ -77,16 +78,29 @@
       V.hudPosition.bindDraggable(el, {
         onDropFold: () => {
           state.pinnedOpen = false;
+          if (V.hudDrawer) V.hudDrawer.close();
           if (state.mode === 'idle') render();
         },
         onClickToggle: () => {
           if (state.mode !== 'idle' && state.mode !== 'flash') return;
           state.pinnedOpen = !state.pinnedOpen;
-          if (state.mode === 'flash' && !state.pinnedOpen && state.tracked) {
+          if (state.mode === 'flash' && !state.pinnedOpen) {
             clearTimeout(state.foldTimer);
-            state.mode = 'idle';
+            state.mode = (state.tracked || state.onStoryPage) ? 'idle' : 'hidden';
           }
           render();
+          if (V.hudDrawer) {
+            if (state.pinnedOpen) {
+              V.hudDrawer.open(state.el, {
+                onClose: () => {
+                  state.pinnedOpen = false;
+                  render();
+                }
+              });
+            } else {
+              V.hudDrawer.close();
+            }
+          }
         }
       });
     }
@@ -140,7 +154,7 @@
     }
 
     const el = ensureElement();
-    el.classList.remove('vsd-hud--folded', 'vsd-hud--selected', 'vsd-hud--working', 'vsd-hud--updated', 'vsd-hud--error');
+    el.classList.remove('vsd-hud--folded', 'vsd-hud--selected', 'vsd-hud--untracked', 'vsd-hud--working', 'vsd-hud--updated', 'vsd-hud--error');
 
     if (state.mode === 'working') {
       el.classList.add('vsd-hud--working');
@@ -158,9 +172,8 @@
     } else {
       const selected = Boolean(state.pinnedOpen);
       el.classList.add(selected ? 'vsd-hud--selected' : 'vsd-hud--folded');
-      state.labelEl.textContent = selected
-        ? t('hudExpandedIdle', state.lastTurn, state.hasState, state.stateTurn)
-        : t('hudStripeIdle', state.lastTurn, state.hasState);
+      if (!state.tracked) el.classList.add('vsd-hud--untracked');
+      state.labelEl.textContent = t('hudStripeIdle', state.lastTurn, state.tracked && state.hasState);
     }
 
     if (V.hudPosition && V.hudPosition.hasSavedPosition()) V.hudPosition.applySavedPosition(el);
@@ -199,7 +212,7 @@
     state.ticker = null;
     state.percent = null;
     if (state.mode === 'working') {
-      state.mode = state.tracked ? 'idle' : 'hidden';
+      state.mode = (state.tracked || state.onStoryPage) ? 'idle' : 'hidden';
       render();
     }
   }
@@ -207,7 +220,8 @@
   function scheduleFoldAfterFlash(delayMs) {
     clearTimeout(state.foldTimer);
     state.foldTimer = setTimeout(() => {
-      state.mode = state.tracked ? 'idle' : 'hidden';
+      if (state.pinnedOpen && V.hudDrawer && V.hudDrawer.isOpen()) return;
+      state.mode = (state.tracked || state.onStoryPage) ? 'idle' : 'hidden';
       state.pinnedOpen = false;
       render();
     }, delayMs);
@@ -242,8 +256,9 @@
     scheduleFoldAfterFlash(V.HUD_FOLD_DELAY_MS);
   }
 
-  function syncTrackedState({ tracked, saveId, lastTurn, hasState, stateTurn }) {
+  function syncTrackedState({ tracked, onStoryPage, saveId, lastTurn, hasState, stateTurn }) {
     state.tracked = Boolean(tracked);
+    state.onStoryPage = Boolean(onStoryPage || tracked);
     if (saveId !== undefined && saveId !== state.saveId) {
       state.saveId = saveId;
       state.lastTurn = lastTurn ?? null;
@@ -255,7 +270,7 @@
       if (stateTurn !== undefined && stateTurn !== null) state.stateTurn = stateTurn;
     }
     if (state.mode === 'working' || state.mode === 'flash') return;
-    state.mode = state.tracked ? 'idle' : 'hidden';
+    state.mode = (state.tracked || state.onStoryPage) ? 'idle' : 'hidden';
     render();
   }
 
