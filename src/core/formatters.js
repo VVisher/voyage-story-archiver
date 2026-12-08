@@ -144,18 +144,21 @@
     const item = turn.segments ? turn : cleanTurn(turn);
     const parts = [t('mdTurnHeading', item.number)];
     if (item.playerInput && item.playerInput.text) {
-      parts.push(`> **${item.playerInput.actor}:** ${item.playerInput.text}`);
+      const actorAttr = String(item.playerInput.actor || 'Player').replace(/["\r\n]/g, ' ').trim();
+      parts.push(`<!-- vsd:player actor="${actorAttr}" -->\n> **${item.playerInput.actor}:** ${item.playerInput.text}`);
     }
+    const body = [];
     for (const seg of item.segments || []) {
       if (seg.type === 'dialogue') {
         const mood = seg.mood ? ` *(${seg.mood})*` : '';
-        parts.push(`**${seg.speaker}**${mood}: ${seg.text}`);
+        body.push(`**${seg.speaker}**${mood}: ${seg.text}`);
       } else {
-        parts.push(seg.text);
+        body.push(seg.text);
       }
     }
+    if (body.length > 0) parts.push(`<!-- vsd:response -->\n${body.join('\n\n')}`);
     if (item.updates && item.updates.length) {
-      parts.push(item.updates.map((u) => `- *${u}*`).join('\n'));
+      parts.push(`<!-- vsd:updates -->\n${item.updates.map((u) => `- *${u}*`).join('\n')}`);
     }
     return parts.join('\n\n');
   }
@@ -195,10 +198,10 @@
     const item = turn.segments ? turn : cleanTurn(turn);
     const parts = [t('txtTurnHeading', item.number)];
     if (item.playerInput && item.playerInput.text) {
-      parts.push(`> ${item.playerInput.actor}: ${item.playerInput.text}`);
+      parts.push(`[Player: ${item.playerInput.actor}]\n> ${item.playerInput.actor}: ${item.playerInput.text}`);
     }
-    if (item.narrative) parts.push(item.narrative);
-    if (item.updates && item.updates.length) parts.push(item.updates.map((u) => `[${u}]`).join('\n'));
+    if (item.narrative) parts.push(`[Response]\n${item.narrative}`);
+    if (item.updates && item.updates.length) parts.push(`[Updates]\n${item.updates.map((u) => `[${u}]`).join('\n')}`);
     return parts.join('\n\n');
   }
 

@@ -31,4 +31,14 @@ module.exports = function runV43ChangelogTests(VSD, extRoot) {
   assert.strictEqual(parsedMojibake.narrative, 'Line one.\n\nLine two.');
   const healed = VSD.turnLedger.stripLegacySpacerGlyphs('First.\n\n\uD83D\uDE42\uFE0E\n\n\u00F0\u0178\u2122\u201A\u00EF\u00B8\u017D\n\nSecond.');
   assert.strictEqual(healed, 'First.\n\nSecond.');
+  const seamMd = VSD.formatters.formatTurnMarkdown({
+    number: 860,
+    playerInput: { actor: 'Baier', text: 'Chuckles.' },
+    narrative: 'Cider seller laughs.',
+    segments: [{ type: 'narration', text: 'Cider seller laughs.' }],
+    updates: ['Currency Update: +2 Silver']
+  });
+  assert(seamMd.includes('<!-- vsd:player actor="Baier" -->'));
+  assert(seamMd.includes('<!-- vsd:response -->'));
+  assert(seamMd.includes('<!-- vsd:updates -->'));
 };

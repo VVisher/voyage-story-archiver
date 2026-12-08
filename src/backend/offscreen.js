@@ -28,7 +28,8 @@
     const res = await V.archiveStore.writeSaveArchive(rootHandle, story, {
       format: options.format,
       includeState: Boolean(options.includeState),
-      preferredLabel: options.preferredLabel
+      preferredLabel: options.preferredLabel,
+      rebuildProse: Boolean(options.markBaselineComplete || options.rebuildProse)
     });
     return { folderRootName: rootHandle.name, res };
   }

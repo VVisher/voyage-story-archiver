@@ -132,7 +132,11 @@
     return String(n).padStart(V.TURN_PAD_WIDTH_DIGITS, '0');
   }
 
-  async function writeProseWithSelfHeal(storyDir, filename, existingText, isMarkdown, renderOpts, hasTrueCompaction) {
+  async function writeProseWithSelfHeal(storyDir, filename, existingText, isMarkdown, renderOpts, hasTrueCompaction, rebuildProse = false) {
+    if (rebuildProse && typeof renderOpts.fullRenderFn === 'function') {
+      await writeTextFile(storyDir, filename, renderOpts.fullRenderFn());
+      return;
+    }
     const TL = globalThis.VSD.turnLedger;
     let baseText = existingText ? TL.stripLegacySpacerGlyphs(existingText) : existingText;
     if (!hasTrueCompaction && baseText) {
@@ -250,6 +254,7 @@
     // 3. True EOF byte-append on `story.md` / `story.txt` (self-healing any bogus pre-v4.0 compaction header)
     const fullRenderStory = { ...manifestStory, turns: turnPlan.allCleanTurns };
     const format = options.format || V.FORMAT_BOTH;
+    const rebuildProse = Boolean(options.rebuildProse);
     if (format === V.FORMAT_MD || format === V.FORMAT_BOTH) {
       const existingMd = await readTextFile(storyDir, 'story.md');
       await writeProseWithSelfHeal(storyDir, 'story.md', existingMd, true, {
@@ -257,7 +262,7 @@
         turnRenderFn: (t) => F.formatTurnMarkdown(F.cleanTurn(t)),
         forwardTurns: turnPlan.forwardTurns,
         backfillTurns: turnPlan.backfillTurns
-      }, hasTrueCompaction);
+      }, hasTrueCompaction, rebuildProse);
     }
     if (format === V.FORMAT_TXT) {
       const existingTxt = await readTextFile(storyDir, 'story.txt');
@@ -266,7 +271,7 @@
         turnRenderFn: (t) => F.formatTurnText(F.cleanTurn(t)),
         forwardTurns: turnPlan.forwardTurns,
         backfillTurns: turnPlan.backfillTurns
-      }, hasTrueCompaction);
+      }, hasTrueCompaction, rebuildProse);
     }
 
     if (hasTrueCompaction && (!existing || compMerge.events.length > 0)) {
