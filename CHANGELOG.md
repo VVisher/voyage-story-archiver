@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3
+- Added: **Changes** tab in the popup showing release history (data in `src/shared/changelog-data.js`).
+- Changed: popup widened to 460px; project is now standalone.
+
 ## 4.2
 - Added: parallel NPC Conversations lane (`conversations/`, `conv-diff/`), Quicksave card, and Catalogue `CONV ON/OFF` + `Save Chat`.
 
@@ -26,7 +30,7 @@
 ## 3.5
 - Added: append-only `turns.jsonl`, byte-append `story.md`, reversible `turn-diff/`.
 
-## 3.0 – 3.4
+## 3.0 â€“ 3.4
 - Modular architecture, i18n, compaction-floor baselining, offscreen folder host, live React state probe, draggable HUD, `compaction-diff/`.
 
 ## 2.x

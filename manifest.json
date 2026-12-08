@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Voyage Story Archiver",
-  "version": "4.2",
+  "version": "4.3",
   "description": "Archives Voyage (voyage.io) stories and compacted summaries in flat prose, with 1:1 pristine state, reversible gst-diff/, and per-saveId auto-append.",
   "content_scripts": [
     {

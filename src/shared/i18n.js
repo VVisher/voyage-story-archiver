@@ -10,6 +10,13 @@
       popupTabCatalogue: 'Catalogue',
       popupTabCatalogueCount: (n) => (n > 0 ? `Catalogue (${n})` : 'Catalogue'),
       popupTabLog: 'Log',
+      popupTabChanges: 'Changes',
+      changesHeading: 'Release History',
+      changesSubhead: (ver) => `Build v${ver} · Local-first Voyage archive engine`,
+      changesLatestBadge: 'Latest',
+      changesKindAdded: 'Added',
+      changesKindFixed: 'Fixed',
+      changesKindChanged: 'Changed',
       themeToggleVoyage: 'OG',
       themeToggleEmber: 'Warm',
       themeToggleTooltip: 'Switch colour theme: OG Voyage Slate vs. Warm Ember',
@@ -61,24 +68,20 @@
       convUnknownPlayer: 'Player',
       popupFormat: 'Format',
       popupFolderName: 'Folder name (inside Downloads)',
-
       modeAuto: 'Auto (this page if ready, else minimized window)',
       modePassive: 'Locked page, no clicking (safe)',
       modeInteractive: 'Locked page, click through if needed',
       modeWindow: 'Separate minimized window (full wind-back)',
-
       formatBoth: 'Markdown + JSON (.md + .json)',
       formatMd: 'Markdown (.md)',
       formatJson: 'Clean JSON (.json)',
       formatTxt: 'Plain text (.txt)',
-
       destArchive: 'Archive folder on disk',
       destFolder: 'Subfolder in Downloads',
       destStory: 'Per-story folder in Downloads',
       destRoot: 'Downloads root folder',
       destAsk: 'Save As… (ask every time)',
       destHint: 'Downloads options stay inside your browser Downloads folder. Use "Chosen folder on disk" to archive anywhere.',
-
       popupSave: 'Save Full Story / Baseline',
       popupFirstTurn: 'Earliest Turn',
       chooseArchiveBtn: 'Change…',
@@ -86,7 +89,6 @@
       logCopy: 'Copy',
       logClear: 'Clear',
       logCountLabel: (n) => `${n} event${n === 1 ? '' : 's'}`,
-
       loadingSessions: 'Scanning Voyage tabs…',
       noSessionsOption: '(no story page found)',
       noSessions: 'No Voyage story page found. Open a story on voyage.io.',
@@ -100,14 +102,12 @@
       notVoyageUrl: 'This tab is not on voyage.io.',
       lockMissing: 'This page is not locked on a story.',
       pageChanged: 'The locked page changed while exporting; nothing was saved.',
-
       archiveNoneSelected: 'No folder chosen yet — click "Choose folder…".',
       archiveReady: (name) => `Folder: ${name} (ready)`,
       archiveNeedsGrant: (name) => `Folder: ${name} — click "Grant folder access" after browser restart`,
       archiveMissingError: 'Choose an archive folder first (click "Choose folder…"), or select a Downloads option.',
       archivePermissionDenied: 'Folder write permission was not granted.',
       archiveRegrantToast: 'Voyage Auto-Append paused: open the extension and click "Grant folder access".',
-
       pickerTitle: 'Choose Voyage Archive Folder',
       pickerDesc: 'Pick any folder on any drive (except protected OS roots like Downloads itself — create a subfolder inside Downloads or on another drive). Each tracked saveId gets its own subfolder with 1:1 turns.jsonl, story.md, compacted summaries, state_latest.json, and diffs.',
       pickerMigrateTitle: 'Change or Move Archive Folder',
@@ -124,7 +124,6 @@
       pickerCancel: 'Cancel',
       pickerUnsupported: 'Directory picker is not supported in this browser.',
       pickerSaved: (name) => `Selected "${name}". Closing…`,
-
       catalogueEmpty: 'No stories locked in Catalogue yet. Lock one or more open story pages above — each story runs an initial baseline load and auto-appends new turns & diffs in parallel.',
       catalogueFolderHeading: 'Archive Folder',
       catalogueMoveFolderBtn: 'Move / Change…',
@@ -192,10 +191,8 @@
         const st = item.lastStateUuid ? ` · State t${item.lastStateTurn ?? '?'} [${item.lastStateUuid.slice(0, 8)}]` : '';
         return `${turns}${comp}${st}`;
       },
-
       logEmpty: 'No log entries yet.',
       logCopied: 'Log copied.',
-
       sessionLabel: (s) => {
         if (s.kind === 'world-save') {
           const turn = `Turn ${s.latestTurn ?? '?'}`;
@@ -204,7 +201,6 @@
         }
         return `${s.title} · ${s.latestTurn ?? '?'} turns · adventure`;
       },
-
       badNumber: 'Turn numbers must be whole numbers ≥ 0 (0 = opening).',
       badOrder: '"From" must not be greater than "To".',
       emptyRange: (from, to, min, max, source) => `No turns in ${from}-${to}. Available from ${source}: ${min}-${max} (earlier turns may be compacted).`,
@@ -214,12 +210,10 @@
       downloadInterrupted: 'The download was interrupted.',
       downloadFallbackRoot: (folder, err) => `Could not save into "${folder}" (${err}); saved directly in Downloads instead.`,
       saveCancelled: 'Save cancelled.',
-
       started: 'Working — watch the progress bar in the bottom-right corner.',
       bgStarted: 'Running in a minimized window — watch the progress bar on your story tab.',
       baselineStarted: (saveId) => `Initial baseline started for save #${saveId} in a minimized window…`,
       working: 'Collecting story turns…',
-
       progressOpening: 'Opening minimized worker window…',
       progressLoadingPage: 'Waiting for story page to load…',
       progressWaiting: 'Waiting for initial story data…',
@@ -228,7 +222,6 @@
       progressSaving: 'Writing files to archive…',
       elapsedFormat: (mins, secsPad) => `${mins}:${secsPad}`,
       progressLine: (text, elapsed) => `${text} · ${elapsed}`,
-
       done: (n, compNote) => `Saved ${n} turns${compNote}.`,
       stateDownloadDone: (turn) => `Saved pristine Game State (Turn ${turn}).`,
       stateArchiveSummary: (r) => {
@@ -244,7 +237,6 @@
       partial: (n, e) => `Saved ${n} of ${e} turns — incomplete (see diagnostics).`,
       savedTo: (summary, path) => `${summary} → ${path}`,
       failed: (msg) => `Could not save story: ${msg}`,
-
       archiveSummary: (r) => {
         const span = r.firstTurn !== null ? `${r.firstTurn}–${r.lastTurn}` : '0';
         const delta = r.addedTurns ? ` (+${r.addedTurns} appended)` : '';
@@ -259,7 +251,6 @@
         }
         return `Archived ${r.totalTurns} turns (${span})${delta}${tDiff}${comp}${compDelta}${st}`;
       },
-
       hudGripSymbol: '⋮⋮',
       hudTooltip: 'Drag to move anywhere · Click to expand or fold',
       hudStripeIdle: (turn, hasState) => {
@@ -298,7 +289,6 @@
         return parts.join(' · ');
       },
       hudWatchdogStopped: 'Progress timed out; HUD folded back to idle stripe.',
-
       supplementNote: (span) => `Turns ${span} were outside state.turnData and read from the play feed.`,
       compactionDetectedNote: (earliestTurn, summarySpan) => `Voyage compacted earlier turns (${summarySpan}); full turn logs start at Turn ${earliestTurn}.`,
       passiveGap: (floor, until) => `Turns ${floor}-${until} are not loaded on this page. Use Auto or Separate window to wind back.`,

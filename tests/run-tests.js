@@ -1,5 +1,5 @@
 // Comprehensive Node test & architecture audit suite for Voyage Story Archiver v3.0.
-// Run: node tools/voyage-story-downloader/tests/run-tests.js
+// Run: node tests/run-tests.js
 'use strict';
 
 const fs = require('fs');
@@ -473,6 +473,7 @@ function makeFsDirHandle(dirPath) {
     await require('./test_v40_lanes_and_compaction')(VSD, makeFsDirHandle);
     await require('./test_v41_hygiene')(VSD, makeFsDirHandle);
     await require('./test_v42_conversations')(VSD, makeFsDirHandle, tmpRoot);
+    require('./test_v43_changelog')(VSD, EXT_ROOT);
 
     console.log('ALL V3 ARCHITECTURE & COMPACTION TESTS PASSED');
   } finally {

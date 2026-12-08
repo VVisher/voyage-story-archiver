@@ -22,7 +22,7 @@
     'format-label': 'popupFormat', 'dest-select-label': 'popupSectionSave', 'folder-label': 'popupFolderName',
     'choose-archive': 'chooseArchiveBtn', 'grant-archive': 'grantArchiveBtn', 'dest-hint': 'destHint',
     save: 'popupSave', 'first-turn': 'popupFirstTurn', 'save-state-only': 'popupSaveStateNow',
-    'tab-export': 'popupTabExport', 'tab-catalogue': 'popupTabCatalogue', 'tab-log': 'popupTabLog',
+    'tab-export': 'popupTabExport', 'tab-catalogue': 'popupTabCatalogue', 'tab-log': 'popupTabLog', 'tab-changes': 'popupTabChanges', 'changes-heading': 'changesHeading',
     'log-copy': 'logCopy', 'log-clear': 'logClear'
   };
   for (const [id, key] of Object.entries(STATIC_TEXT_IDS)) $(id).textContent = t(key);
@@ -71,12 +71,13 @@
   }
 
   function showView(viewName) {
-    for (const name of ['export', 'catalogue', 'log']) {
+    for (const name of ['export', 'catalogue', 'log', 'changes']) {
       $(`view-${name}`).classList.toggle('hidden', name !== viewName);
       $(`tab-${name}`).classList.toggle('tab--active', name === viewName);
     }
     if (viewName === 'catalogue') renderCataloguePane();
     if (viewName === 'log') V.logView.render($('log-view'), $('log-count'));
+    if (viewName === 'changes') V.changelogView.render($('changes-list'), $('changes-subhead'));
   }
 
   function reportErrorToLog(message) {
@@ -267,6 +268,7 @@
   $('tab-export').addEventListener('click', () => showView('export'));
   $('tab-catalogue').addEventListener('click', () => showView('catalogue'));
   $('tab-log').addEventListener('click', () => showView('log'));
+  $('tab-changes').addEventListener('click', () => showView('changes'));
   $('log-clear').addEventListener('click', () => V.logView.clearAll());
   $('log-copy').addEventListener('click', async () => { await V.logView.copyToClipboard(); log('info', t('logCopied')); });
 

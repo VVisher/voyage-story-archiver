@@ -12,6 +12,7 @@
         <button id="tab-export" type="button" role="tab" class="tab tab--active"></button>
         <button id="tab-catalogue" type="button" role="tab" class="tab"></button>
         <button id="tab-log" type="button" role="tab" class="tab"></button>
+        <button id="tab-changes" type="button" role="tab" class="tab"></button>
       </nav>
       <button id="theme-toggle" type="button" class="theme-btn"></button>
     </div>
@@ -136,6 +137,14 @@
     <div id="log-view" class="log"></div>
   </main>
 
+  <main id="view-changes" class="hidden">
+    <div class="log-toolbar">
+      <span id="changes-heading" class="folder-bar__kicker"></span>
+      <span id="changes-subhead" class="hint log-toolbar__count"></span>
+    </div>
+    <div id="changes-list" class="changelog-list"></div>
+  </main>
+
   <script src="../../shared/config.js"></script>
   <script src="../../shared/i18n.js"></script>
   <script src="../../shared/logger.js"></script>
@@ -152,6 +161,8 @@
   <script src="./catalogue-item-card.js"></script>
   <script src="./catalogue-view.js"></script>
   <script src="./log-view.js"></script>
+  <script src="../../shared/changelog-data.js"></script>
+  <script src="./changelog-view.js"></script>
   <script src="./popup.js"></script>
 </body>
 </html>
