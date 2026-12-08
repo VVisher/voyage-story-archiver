@@ -17,6 +17,7 @@
 voyage-story-archiver/
 ├── README.md           # Monorepo overview & installation guide
 ├── package.json        # Root test script (`npm test`)
+├── assets/             # Showcase screenshots
 └── extension/          # Unpacked Chromium MV3 extension (`Load unpacked` this folder)
     ├── manifest.json
     ├── icon.png
@@ -24,6 +25,32 @@ voyage-story-archiver/
     ├── src/
     └── tests/
 ```
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/hud-drawer.png" width="760" alt="In-Page Turn Pill & Unfolded 4-Tab Drawer" /><br/>
+  <sub><b>In-Page Turn Pill &amp; Drawer:</b> Draggable 60/120 FPS capsule unfolds the full UI directly on any Voyage story page.</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="assets/quicksave.png" alt="Quicksave Tab" /><br/>
+      <sub><b>Quicksave</b><br/>Story prose, baseline-gated <code>/manual/</code> ranges, Game State &amp; NPC Conversations</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/catalogue.png" alt="Catalogue Tab" /><br/>
+      <sub><b>Catalogue</b><br/>3-zone compaction breakdown + per-lane <code>GST</code> &amp; <code>CONV</code> toggles</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/changes.png" alt="Changes Tab" /><br/>
+      <sub><b>Changes</b><br/>Rendered directly from <code>extension/CHANGELOG.md</code></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
