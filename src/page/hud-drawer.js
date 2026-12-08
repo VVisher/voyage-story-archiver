@@ -80,29 +80,26 @@
   function open(pillEl, { onClose } = {}) {
     const V = globalThis.VSD;
     if (typeof document === 'undefined') return;
+    if (drawerState.el) drawerState.el.remove();
     drawerState.onCloseCb = onClose || null;
-    if (!drawerState.el || !drawerState.el.isConnected) {
-      const panel = document.createElement('div');
-      panel.id = V.HUD_DRAWER_ID;
-      panel.className = 'vsd-hud-drawer';
 
-      const frame = document.createElement('iframe');
-      frame.className = 'vsd-hud-drawer__frame';
-      frame.title = V.i18n.t('hudDrawerTitle');
-      frame.src = buildPopupUrl();
-      panel.appendChild(frame);
-      (document.documentElement || document.body).appendChild(panel);
-      drawerState.el = panel;
-      drawerState.frameEl = frame;
-    } else if (drawerState.frameEl) {
-      drawerState.frameEl.src = buildPopupUrl();
-    }
+    const panel = document.createElement('div');
+    panel.id = V.HUD_DRAWER_ID;
+    panel.className = 'vsd-hud-drawer vsd-hud-drawer--open';
+
+    const frame = document.createElement('iframe');
+    frame.className = 'vsd-hud-drawer__frame';
+    frame.title = V.i18n.t('hudDrawerTitle');
+    frame.src = buildPopupUrl();
+    panel.appendChild(frame);
+    (document.documentElement || document.body).appendChild(panel);
+    drawerState.el = panel;
+    drawerState.frameEl = frame;
 
     const vw = window.innerWidth || V.HUD_FALLBACK_VIEWPORT_W_PX;
     const vh = window.innerHeight || V.HUD_FALLBACK_VIEWPORT_H_PX;
     const pillRect = pillEl && pillEl.getBoundingClientRect ? pillEl.getBoundingClientRect() : null;
     applyDrawerRect(computePanelRect(pillRect, vw, vh));
-    drawerState.el.classList.add('vsd-hud-drawer--open');
 
     if (!drawerState.isOpen) {
       drawerState.isOpen = true;
@@ -112,11 +109,15 @@
   }
 
   function close() {
-    if (!drawerState.isOpen) return;
+    if (!drawerState.isOpen && !drawerState.el) return;
     drawerState.isOpen = false;
     document.removeEventListener('pointerdown', onDocPointerDown, true);
     window.removeEventListener('keydown', onWindowKeyDown, true);
-    if (drawerState.el) drawerState.el.classList.remove('vsd-hud-drawer--open');
+    if (drawerState.el) {
+      drawerState.el.remove();
+      drawerState.el = null;
+      drawerState.frameEl = null;
+    }
     if (drawerState.onCloseCb) {
       const cb = drawerState.onCloseCb;
       drawerState.onCloseCb = null;
