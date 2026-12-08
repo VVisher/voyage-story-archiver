@@ -239,12 +239,17 @@
     const target = untilTurn === null ? 0 : untilTurn;
     const latest = latestVisibleTurn() ?? target;
     let reachedEnd = false;
+    const harvestedMap = new Map();
+    const harvestBeat = () => {
+      for (const item of readTurns()) harvestedMap.set(item.turn, item);
+    };
 
     scrollFeedToTop();
     await V.worldState.sleep(V.EXPAND_PAUSE_MS);
 
     for (let i = 0; i < V.MAX_EXPAND_CLICKS_COUNT; i++) {
       scrollFeedToTop();
+      harvestBeat();
       const oldest = oldestVisibleTurn();
       if (emitProgress) emitProgress({ phase: 'windback', current: oldest ?? latest, target, latest });
       if (oldest !== null && oldest <= V.FIRST_TURN_MAX_NUMBER) {
@@ -285,7 +290,9 @@
       await waitAfterPrevClick(prevOldest, prevSummaries);
     }
 
+    harvestBeat();
     diagnostics.expandClicks = clicks;
+    diagnostics.harvestedTurns = [...harvestedMap.values()].sort((a, b) => a.turn - b.turn);
     diagnostics.windbackExhausted = reachedEnd && !findShowPreviousButton();
     return diagnostics.windbackExhausted;
   }

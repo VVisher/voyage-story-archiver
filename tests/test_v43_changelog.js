@@ -41,4 +41,12 @@ module.exports = function runV43ChangelogTests(VSD, extRoot) {
   assert(seamMd.includes('<!-- vsd:player actor="Baier" -->'));
   assert(seamMd.includes('<!-- vsd:response -->'));
   assert(seamMd.includes('<!-- vsd:updates -->'));
+
+  // Per-beat windback harvest preserves turns temporarily exposed before final compaction collapse
+  const mergedDom = VSD.worldSave.mergeDomTurns(
+    [{ turn: 583, text: 'Temp 583' }, { turn: 636, text: 'Old 636' }],
+    [{ turn: 636, text: 'Ceiling 636' }, { turn: 637, text: 'Turn 637' }]
+  );
+  assert.deepStrictEqual(mergedDom.map((t) => t.turn), [583, 636, 637]);
+  assert.strictEqual(mergedDom[1].text, 'Ceiling 636');
 };

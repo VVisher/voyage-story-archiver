@@ -5,6 +5,7 @@ The popup's **Changes** tab renders this file directly, so this is the only plac
 
 ## 4.4 - In-page pill drawer UI
 - Added: Clicking the draggable on-page Turn pill unfolds the full 4-tab Archiver UI inside a viewport-smart iframe drawer (closes on Escape, outside click, or re-clicking the pill).
+- Fixed: Harvest visible turns on every wind-back step before Voyage's final compaction click prunes them, rescuing extra turns below the compaction ceiling.
 - Changed: Turns in story.md now emit invisible viewer seam comments (vsd:player / vsd:response / vsd:updates) and rebuild all prior turns on Re-baseline.
 - Changed: The Turn pill now appears quietly on any Voyage play page even before tracking in Catalogue.
 

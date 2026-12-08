@@ -168,6 +168,13 @@
     return finalizeCompaction(story, diagnostics, combinedPre, preHasPrev);
   }
 
+  function mergeDomTurns(harvestedTurns, liveDomTurns) {
+    const byTurn = new Map();
+    for (const item of harvestedTurns || []) byTurn.set(item.turn, item);
+    for (const item of liveDomTurns || []) byTurn.set(item.turn, item);
+    return [...byTurn.values()].sort((a, b) => a.turn - b.turn);
+  }
+
   async function supplementFromPage(story, diagnostics, options = {}, preDomTurns = null, preSummaries = null, preHasPrev = null) {
     const V = globalThis.VSD;
     const t = V.i18n.t;
@@ -188,7 +195,7 @@
     let hasPrev = preHasPrev;
     if (!domTurns) {
       await V.worldDom.expandAllTurns(diagnostics, wanted, emit);
-      domTurns = V.worldDom.readTurns();
+      domTurns = mergeDomTurns(diagnostics.harvestedTurns, V.worldDom.readTurns());
       summaries = V.worldDom.readCompactedSummaries();
       hasPrev = Boolean(V.worldDom.findShowPreviousButton());
     }
@@ -226,7 +233,7 @@
     if (passive) diagnostics.warnings.push(t('passiveNoState'));
     else if (!preDomTurns) await V.worldDom.expandAllTurns(diagnostics, null, emit);
 
-    const rawTurns = preDomTurns && preDomTurns.length > 0 ? preDomTurns : V.worldDom.readTurns();
+    const rawTurns = (preDomTurns && preDomTurns.length > 0) ? preDomTurns : mergeDomTurns(diagnostics.harvestedTurns, V.worldDom.readTurns());
     if (rawTurns.length === 0) throw new Error('No "Turn N" blocks found on this page.');
     const numbers = rawTurns.map((x) => x.turn);
     diagnostics.turnsSource = 'page-dom';
@@ -289,7 +296,7 @@
     if (!passive) {
       const wanted = neededFloor(options.range);
       await V.worldDom.expandAllTurns(diagnostics, wanted, emit);
-      preDomTurns = V.worldDom.readTurns();
+      preDomTurns = mergeDomTurns(diagnostics.harvestedTurns, V.worldDom.readTurns());
       preSummaries = V.worldDom.readCompactedSummaries();
       preHasPrev = Boolean(V.worldDom.findShowPreviousButton());
     }
@@ -319,6 +326,7 @@
     emit,
     acceptFresh,
     obtainState,
+    mergeDomTurns,
     missingNumbers,
     neededFloor,
     fromState,
