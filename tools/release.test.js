@@ -43,6 +43,15 @@ assert.deepStrictEqual(release.releaseNotes(md, '4.9'), { title: '4.9 - Old thin
 assert.throws(() => release.releaseNotes(md, '6.0'), /no CHANGELOG section for 6\.0/);
 assert.strictEqual(release.releaseNotes(md.replace(/\n/g, '\r\n'), '5.0').body, '- Added: one.\n- Fixed: two.', 'CRLF checkout reads the same');
 
+// 2b. The README's «Status: what is tested (vX.Y)» section goes into the notes; a status left on an older version stops it.
+const readmeMd = [
+  '# T', '', '## Status: what is tested (v5.0)', '', '**Tested**', '- a', '', '---', '', '## Installation', '- b', ''
+].join('\n');
+assert.strictEqual(release.releaseStatus(readmeMd, '5.0'), '**Tested**\n- a');
+assert.strictEqual(release.releaseStatus(readmeMd.replace(/\n/g, '\r\n'), '5.0'), '**Tested**\n- a');
+assert.throws(() => release.releaseStatus(readmeMd, '5.1'), /README has no «Status: what is tested \(v5\.1\)» section/);
+assert(release.releaseStatus(readme, version).includes('beta.voyage.io'), 'the real README states what is untested for this version');
+
 // 3. The zip holds the extension as tracked in git, minus tests/, and every file the manifest references.
 const files = release.releaseFiles(ROOT, 'HEAD');
 assert(files.includes('manifest.json'), 'manifest.json at the zip folder root');
