@@ -3,6 +3,12 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.8 - Polish & pinned-pill fix
+- Fixed: The on-page Turn pill no longer throws `V is not defined` when a save toast folds while its drawer is pinned open.
+- Changed: Catalogue story cards keep the title on the left (long titles end in an ellipsis) and the status badges on the right.
+- Changed: Turn stats sit in their own framed header with the saved range on the right; popup and drawer are 16px wider.
+- Changed: Shorter "How to read it" labels, so no option is cut off in the popup.
+
 ## 4.7 - Foldable Quicksave & Catalogue cards
 - Added: Every Quicksave card collapses cleanly to a slim header + live status badge (`vsdCollapsedCards`).
 - Added: Catalogue story cards can collapse either the entire story card or the Turn stats breakdown (`Compaction wall`, `Full currently`, `Full preserved`).

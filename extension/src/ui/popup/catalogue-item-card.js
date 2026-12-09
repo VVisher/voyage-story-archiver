@@ -240,12 +240,15 @@
     head.type = 'button';
     head.className = 'cat-head cat-head--fold';
     head.title = t('hudFoldTooltip');
+    const headLeft = document.createElement('span');
+    headLeft.className = 'cat-head__left';
     const chev = document.createElement('span');
     chev.className = 'fold-chevron';
     chev.textContent = '▾';
     const titleEl = document.createElement('span');
     titleEl.className = 'cat-title';
     titleEl.textContent = item.title || item.folderName || item.saveId;
+    headLeft.append(chev, titleEl);
 
     const badges = document.createElement('div');
     badges.className = 'cat-badges';
@@ -261,14 +264,26 @@
     idEl.className = 'cat-id';
     idEl.textContent = `#${item.saveId}`;
     badges.append(statusBadge, livePill, idEl);
-    head.append(chev, titleEl, badges);
+    head.append(headLeft, badges);
 
     const statsWrap = document.createElement('div');
     statsWrap.className = 'cat-stats-wrap';
     const statsBtn = document.createElement('button');
     statsBtn.type = 'button';
     statsBtn.className = 'cat-stats-head';
-    statsBtn.textContent = `▾ ${t('catalogueStatsToggle', item.firstTurn, item.lastTurn, item.totalTurns || 0)}`;
+    const statsLeft = document.createElement('span');
+    statsLeft.className = 'card-fold-head__left';
+    const statsChev = document.createElement('span');
+    statsChev.className = 'fold-chevron';
+    statsChev.textContent = '▾';
+    const statsLbl = document.createElement('span');
+    statsLbl.className = 'cat-stats-head__label';
+    statsLbl.textContent = t('catalogueStatsHeading');
+    statsLeft.append(statsChev, statsLbl);
+    const statsSum = document.createElement('span');
+    statsSum.className = 'cat-stats-head__sum';
+    statsSum.textContent = t('catalogueStatsToggle', item.firstTurn, item.lastTurn, item.totalTurns || 0);
+    statsBtn.append(statsLeft, statsSum);
     const zones = buildZonesSection(item);
     statsWrap.append(statsBtn, zones);
     const gstSubcard = buildGameStateSubcard(item, liveTab, callbacks);

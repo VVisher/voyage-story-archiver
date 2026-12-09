@@ -4,7 +4,7 @@
   'use strict';
 
   const CONFIG = {
-    VERSION: '4.7',
+    VERSION: '4.8',
     SCHEMA_VERSION: 2,
     DEFAULT_LOCALE: 'en',
     UI_THEME_VOYAGE: 'voyage',
@@ -215,7 +215,7 @@
     PICKER_MIGRATE_HEIGHT_PX: 460,
     HUD_ROOT_ID: 'vsd-hud-root',
     HUD_DRAWER_ID: 'vsd-hud-drawer',
-    HUD_DRAWER_WIDTH_PX: 468,
+    HUD_DRAWER_WIDTH_PX: 484,
     HUD_DRAWER_MAX_HEIGHT_PX: 580,
     HUD_DRAWER_GAP_PX: 8,
     HUD_EDGE_MARGIN_PX: 8,
