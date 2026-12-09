@@ -4,7 +4,7 @@
   'use strict';
 
   const CONFIG = {
-    VERSION: '4.9',
+    VERSION: '4.10',
     SCHEMA_VERSION: 2,
     DEFAULT_LOCALE: 'en',
     UI_THEME_VOYAGE: 'voyage',

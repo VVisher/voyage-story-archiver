@@ -3,6 +3,10 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.10 - Nothing lost on a re-read, no F5 after an update
+- Fixed: Reading a turn again no longer swaps the saved turn for a poorer copy. In Voyage's history (the turns loaded with "Show Previous Turns") a turn shows without its skill-check roll, such as "(Conjuration Magic · Easy) Great Success", and sometimes without its updates or with paragraphs run together; the archiver used to take that as an edit and replace the turn. Now a re-read replaces a turn only when it brings words or updates the saved turn lacks.
+- Fixed: After you update the extension, Voyage tabs that are already open get the archiver back by themselves: the old pill goes, the new one comes, without F5.
+
 ## 4.9 - Your tab does the work
 - Fixed: Locking a story into Catalogue no longer opens background windows on the story you are playing. Your own tab loads the older turns the way "Show Previous Turns" does, without moving your view, and Game State comes from your tab too. Before, the background windows opened a second session of the game, and Voyage stopped sending replies to your tab until you pressed F5. Re-baseline and the catch-up after Voyage compacts another 50 turns work the same way.
 - Fixed: Reading the story feed no longer freezes the page. On a long story every read took about 2 seconds, and more as the story grew; during a lock those freezes ran back to back until Voyage dropped the connection. A read of 86 turns now takes about 40 ms, which also makes everyday play on long stories smoother.

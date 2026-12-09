@@ -45,7 +45,7 @@ Plus:
    - Choose a local **Archive folder on disk** (or select a Downloads option) and grant write access.
    - After a browser restart, click **Grant access** once when prompted to resume background writes.
 
-**Updating:** download the new release zip, replace the old folder's contents with the new ones (same place on disk), then press the **reload** icon on the extension's card in `chrome://extensions` and `F5` your Voyage tabs. Your archive folder and catalogue stay as they are.
+**Updating:** download the new release zip, replace the old folder's contents with the new ones (same place on disk), then press the **reload** icon on the extension's card in `chrome://extensions`. Voyage tabs you have open get the new version by themselves (press `F5` on a tab only if its pill does not come back). Your archive folder and catalogue stay as they are.
 
 **From source** (developers): `git clone https://github.com/VVisher/voyage-story-archiver.git` and **Load unpacked** the `extension/` subfolder.
 
@@ -95,9 +95,10 @@ voyage-story-archiver/
 
 ---
 
-## Status: what is tested (v4.9)
+## Status: what is tested (v4.10)
 
 **Tested and working**
+- **v4.10's two fixes**, by tests: re-reads replayed from a real archive (every turn-diff that had only lost a skill-check roll, an update or the paragraph layout is now skipped; each one still written adds prose or an update), and an update of the extension in real Chromium with a Voyage tab open (the old pill goes, a new one comes, the page runs the new code, no `F5`). Not yet seen in daily play.
 - **voyage.io**, in a Chromium-based browser (Thorium), from source at the v4.9 code: locking a story with its tab open read the whole story (turns 0–85) inside that tab in 29 s and took Game State from the same tab; no background window opened and the tab stayed connected. A new turn played in that tab right after got its reply without `F5`, was appended to the archive, and Game State was updated from the tab.
 - **voyage.io**, from the v4.8 release zip: the Turn pill and drawer, new turns appended, and Game State taken from the player's own tab after each turn (2.5–2.7 s per read). The saved `gst-diff/` was replayed independently: undoing it from the new state gives back exactly the state Voyage's own State Editor downloads for the turn before.
 - **alpha.voyage.io**, v4.9 in the player's own browser on a live story: a new turn appended and Game State read from the player's tab (the State Editor's full-state request, 4 s), with no background window.
@@ -109,7 +110,7 @@ voyage-story-archiver/
 - **alpha.voyage.io** has not yet run v4.9's lock (reading a whole story inside the player's tab); its game page runs the same code for it as voyage.io.
 - When the story's tab cannot do the work (closed, busy, on another story), the old background window still opens, and while it runs Voyage can stop sending replies to the tab you play in until `F5`.
 - Opening the toolbar popup while a story tab is still loading can start a second copy of the archiver in that tab; both may read the story, and a background window may open. The archive still ends up complete. `F5` on the tab clears it.
-- Re-reading a turn can replace it with a version that lacks its skill-check line (e.g. "(Conjuration Magic · Easy) Great Success …"); the old version stays in `turn-diff/`.
+- Archives made before v4.10 keep the turns an earlier re-read stripped of their skill-check roll; the full text of each is still in `turns.jsonl`.
 - **NPC Conversations** have been captured in one real session only.
 - Chrome, Edge and Brave themselves are untested (the same Chromium extension APIs).
 
@@ -117,9 +118,9 @@ voyage-story-archiver/
 
 ## Versioning & Releases
 
-Current version: **4.9**
+Current version: **4.10**
 
-- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.9.0`) and on this line; `npm test` fails if any of them disagree.
+- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.10.0`) and on this line; `npm test` fails if any of them disagree.
 - Every release is a git tag `vX.Y` with a GitHub release whose notes are that version's CHANGELOG section and whose asset is `voyage-story-archiver-vX.Y.zip`: the `extension/` folder at that tag, without its tests.
 - [All releases](https://github.com/VVisher/voyage-story-archiver/releases)
 
