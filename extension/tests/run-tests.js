@@ -43,11 +43,13 @@ const isoScripts = new Set(manifest.content_scripts[1].js);
 for (const s of isoScripts) {
   assert(!mainScripts.has(s), `Cross-world content_scripts collision in manifest.json: ${s}`);
 }
+const iconList = (val) => (typeof val === 'string' ? [val] : Object.values(val || {}));
 const referencedPaths = [
   ...manifest.content_scripts.flatMap((cs) => [...(cs.js || []), ...(cs.css || [])]),
   manifest.background.service_worker,
   manifest.action.default_popup,
-  manifest.action.default_icon,
+  ...iconList(manifest.icons),
+  ...iconList(manifest.action.default_icon),
   ...manifest.web_accessible_resources.flatMap((w) => w.resources)
 ];
 for (const rel of referencedPaths) {

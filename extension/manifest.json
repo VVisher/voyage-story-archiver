@@ -2,6 +2,12 @@
   "manifest_version": 3,
   "name": "Voyage Story Archiver",
   "version": "4.5",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon.png"
+  },
   "description": "Archives Voyage (voyage.io) stories and compacted summaries in flat prose, with 1:1 pristine state, reversible gst-diff/, and per-saveId auto-append.",
   "content_scripts": [
     {
@@ -36,7 +42,12 @@
     "service_worker": "src/backend/background.js"
   },
   "action": {
-    "default_icon": "icon.png",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "128": "icon.png"
+    },
     "default_popup": "src/ui/popup/popup.html",
     "default_title": "Voyage Story Archiver"
   },
