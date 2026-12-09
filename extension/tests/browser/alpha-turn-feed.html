@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Voyage alpha story feed stand-in</title></head>
+<body>
+<!-- Mirrors alpha.voyage.io's story feed (build GySRXiWrIwHLcRIvVWEDD, chunk 13656) and the text a live capture of
+     turns 79-80 of save 1679534 read from it: one wrapper per turn holding the player's input, the roll, the narrative
+     entries, the current turn's feedback row and the "Turn N" footer. The feedback row shows "Replay this scene" only
+     when the turn has narrative entries (canReplay: narrativeEntries.length > 0); right after a reload alpha renders
+     the current turn's footer before its entries arrive. The footer of the current turn is hidden while the reply is
+     still being written; the player's input then sits in a card marked data-story-input-turn.
+     Hash: #pending (turn 80 without its entries), #settled (with them), #inprogress (turn 81 submitted, no footer). -->
+<main>
+  <div id="gameplay-story-scrollview">
+    <div class="turn">
+      <div><p>Lisandre: She reaches over to sign it, murmuring under her breath.</p></div>
+      <div><p>HULWIN - flat</p><p>"Fifty crowns, entered. It ships with the next barge to the claim."</p></div>
+      <div class="voyage-gameplay-glass-turn">
+        <div class="voyage-gameplay-glass-turn-separator">
+          <button type="button" aria-expanded="false"><span>Turn 79</span><div><span>w_chevron_right</span></div></button>
+        </div>
+      </div>
+    </div>
+    <div class="turn" id="t80">
+      <div><p>Lisandre: "And one more thing, Hulwin. Has anyone come asking after a man named Ondo?"</p></div>
+      <div><p>(Speechcraft · Medium)</p><p>Basic Success</p><p>Charisma +10, Speechcraft +13</p></div>
+      <div id="t80-narrative"></div>
+      <div class="feedback" id="t80-feedback">
+        <button aria-label="Give positive feedback for this turn"><span>w_thumbsup</span></button>
+        <button aria-label="Give negative feedback for this turn"><span>w_thumbsdown</span></button>
+        <button aria-label="Share this turn"><span>w_share</span></button>
+      </div>
+      <div class="voyage-gameplay-glass-turn">
+        <div class="voyage-gameplay-glass-turn-separator">
+          <button type="button" aria-expanded="true"><span>Turn 80</span><div><span>w_chevron_down</span></div></button>
+        </div>
+        <div><span>w_group</span><span>Relationship Update</span><span>Relationship with Hulwin +2 (now at 3).</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  const variant = location.hash.slice(1) || 'pending';
+  if (variant === 'settled' || variant === 'inprogress') {
+    document.getElementById('t80-narrative').innerHTML = '<p>HULWIN - low</p>'
+      + '<p>"Two nights ago. Grey-green sash, no house I know. He asked whether Ondo drew his pay."</p>';
+    const replay = document.createElement('button');
+    replay.setAttribute('aria-label', 'Replay this scene');
+    replay.innerHTML = '<span>w_play</span>';
+    document.getElementById('t80-feedback').prepend(replay);
+  }
+  if (variant === 'inprogress') {
+    const card = document.createElement('div');
+    card.setAttribute('data-story-input-turn', '81');
+    card.innerHTML = '<p>Lisandre: "Then I will find this rider before he finds me."</p>';
+    document.getElementById('gameplay-story-scrollview').appendChild(card);
+  }
+</script>
+</body>
+</html>
