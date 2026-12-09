@@ -100,12 +100,13 @@ voyage-story-archiver/
 **Tested and working**
 - **voyage.io**, in a Chromium-based browser (Thorium), from source at the v4.9 code: locking a story with its tab open read the whole story (turns 0–85) inside that tab in 29 s and took Game State from the same tab; no background window opened and the tab stayed connected. A new turn played in that tab right after got its reply without `F5`, was appended to the archive, and Game State was updated from the tab.
 - **voyage.io**, from the v4.8 release zip: the Turn pill and drawer, new turns appended, and Game State taken from the player's own tab after each turn (2.5–2.7 s per read). The saved `gst-diff/` was replayed independently: undoing it from the new state gives back exactly the state Voyage's own State Editor downloads for the turn before.
+- **alpha.voyage.io**, v4.9 in the player's own browser on a live story: a new turn appended and Game State read from the player's tab (the State Editor's full-state request, 4 s), with no background window.
 - **alpha.voyage.io**, in daily play up to v4.8: story prose, healing a turn saved before its text arrived, Game State through the background window and the State Editor.
 - **Diff ledgers**, checked by an independent replay of every diff in six real archives: all `gst-diff/` files and all `turn-diff/` chains rebuild the saved files exactly, with every recorded before/after value matching.
 
 **Not tested, or known to be shaky**
 - **beta.voyage.io** has never been tried.
-- **alpha.voyage.io** has not yet run v4.9's in-tab lock or Game State from the player's tab on a live turn (its game page runs the same code for both as voyage.io).
+- **alpha.voyage.io** has not yet run v4.9's lock (reading a whole story inside the player's tab); its game page runs the same code for it as voyage.io.
 - When the story's tab cannot do the work (closed, busy, on another story), the old background window still opens, and while it runs Voyage can stop sending replies to the tab you play in until `F5`.
 - Opening the toolbar popup while a story tab is still loading can start a second copy of the archiver in that tab; both may read the story, and a background window may open. The archive still ends up complete. `F5` on the tab clears it.
 - Re-reading a turn can replace it with a version that lacks its skill-check line (e.g. "(Conjuration Magic · Easy) Great Success …"); the old version stays in `turn-diff/`.
