@@ -1,8 +1,7 @@
-// Browser test, real Chromium with the extension loaded: after the extension is updated (reloaded), a Voyage tab that
-// was already open gets a live archiver back -- the pill on the page and a content script that answers the new
-// background -- without F5. Chromium does not re-run content scripts in open tabs after an update, and the old copy
-// takes its pill down once its extension context is gone. The extension runs from a temporary copy whose VERSION is
-// bumped before the reload, as a real update would.
+// Browser test, real Chromium with the extension loaded: after the extension is updated, a Voyage tab that was already
+// open gets a live archiver back -- a new pill on the page and the updated page code -- without F5. Chromium does not
+// re-run content scripts in open tabs after an update, and the old copy takes its pill down once its extension context
+// is gone. The extension runs from a temporary copy whose VERSION is bumped before the same folder is loaded again.
 //   node extension/tests/browser/pill-after-update.cjs            (resolves 'playwright' or 'patchright')
 //   PLAYWRIGHT_ROOT=<folder with node_modules> node extension/tests/browser/pill-after-update.cjs
 'use strict';
@@ -67,7 +66,9 @@ async function archiverInTab(page, sw) {
     headless: true,
     channel: 'chromium', // the full Chromium's headless mode; the headless shell loads no extensions
     ignoreDefaultArgs: ['--disable-extensions', '--disable-component-extensions-with-background-pages'],
-    args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`]
+    // loadUnpacked over DevTools needs the unsafe-debugging switch: chrome.runtime.reload() unloads a command-line
+    // extension in this mode and never brings it back.
+    args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, '--enable-unsafe-extension-debugging']
   });
   try {
     let sw = await workerOf(context); // before any route: with a route set first the extension's worker is never seen
@@ -81,10 +82,13 @@ async function archiverInTab(page, sw) {
     // The old copy's pill is marked, so a pill seen after the update can only be a new one.
     await page.evaluate(() => document.getElementById('vsd-hud-root').setAttribute('data-test-generation', 'old'));
 
-    // The update: new files on disk, then the extension reloads (the store's auto-update does the same).
+    // The update: new files on disk, then the same folder loaded again -- the same extension id, so Chromium treats
+    // it as an update, as when the store updates an installed extension.
     const cfg = path.join(extDir, 'src', 'shared', 'config.js');
     fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace(/VERSION: '[^']+'/, `VERSION: '${UPDATED_VERSION}'`));
-    await sw.evaluate(() => chrome.runtime.reload());
+    const cdp = await context.browser().newBrowserCDPSession();
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: extDir });
+    assert.strictEqual(id, new URL(sw.url()).host, 'the reload kept the extension id (an update, not a second install)');
 
     // The reloaded extension's worker is not reported to the test, so the page is the witness: a pill the old copy did
     // not make, and page code (MAIN world, read through a script tag) reporting the new version.

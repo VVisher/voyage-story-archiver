@@ -19,7 +19,7 @@ importScripts(
   './archive-rehydrator.js',
   './catalogue-store.js',
   './download-writer.js',
-  './origin-tab-runner.js', './worker-runner.js'
+  './origin-tab-runner.js', './worker-runner.js', './tab-reviver.js'
 );
 
 (() => {
