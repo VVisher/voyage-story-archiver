@@ -9,6 +9,12 @@
   Zero-loss append-only ledgers · Reversible JSON diffs · Non-blocking parallel lanes
 </p>
 
+<p align="center">
+  <a href="https://github.com/VVisher/voyage-story-archiver/releases/latest"><img src="https://img.shields.io/github/v/release/VVisher/voyage-story-archiver?label=release" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a><br/>
+  <a href="https://github.com/VVisher/voyage-story-archiver/releases/latest"><b>⬇ Download the latest release</b></a>
+</p>
+
 ---
 
 ## Repository Structure
@@ -16,7 +22,8 @@
 ```
 voyage-story-archiver/
 ├── README.md           # Monorepo overview & installation guide
-├── package.json        # Root test script (`npm test`)
+├── package.json        # `npm test`, `npm run release`
+├── tools/release.js    # Builds the release zip and publishes the GitHub release
 ├── assets/             # Showcase screenshots
 └── extension/          # Unpacked Chromium MV3 extension (`Load unpacked` this folder)
     ├── manifest.json
@@ -73,22 +80,38 @@ Plus:
 
 ## Installation (Chromium / Chrome / Edge / Brave)
 
-1. **Download this repository**
-   - Either clone with Git:
-     ```bash
-     git clone https://github.com/VVisher/voyage-story-archiver.git
-     ```
-   - Or click **Code → Download ZIP** on GitHub and extract it anywhere on disk.
+1. **Download the release:** open [Releases → latest](https://github.com/VVisher/voyage-story-archiver/releases/latest), download `voyage-story-archiver-vX.Y.zip` and extract it anywhere on disk you will keep (the browser loads the extension from that folder, so don't delete it).
 2. Open your browser's extensions page:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
    - Brave: `brave://extensions`
 3. Enable **Developer mode** (toggle in the top-right corner).
-4. Click **Load unpacked** and select the **`extension/`** subfolder inside `voyage-story-archiver` (the folder containing `manifest.json`).
+4. Click **Load unpacked** and select the extracted **`voyage-story-archiver-vX.Y`** folder (the one containing `manifest.json`).
 5. Open any story on [voyage.io](https://voyage.io) (and refresh any previously open tabs with `F5`):
    - Click the floating **`Turn N`** pill on the page (or the toolbar icon) to open the Archiver UI.
    - Choose a local **Archive folder on disk** (or select a Downloads option) and grant write access.
    - After a browser restart, click **Grant access** once when prompted to resume background writes.
+
+**Updating:** download the new release zip, replace the old folder's contents with the new ones (same place on disk), then press the **reload** icon on the extension's card in `chrome://extensions` and `F5` your Voyage tabs. Your archive folder and catalogue stay as they are.
+
+**From source** (developers): `git clone https://github.com/VVisher/voyage-story-archiver.git` and **Load unpacked** the `extension/` subfolder.
+
+---
+
+## Versioning & Releases
+
+Current version: **4.8**
+
+- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.8.0`) and on this line; `npm test` fails if any of them disagree.
+- Every release is a git tag `vX.Y` with a GitHub release whose notes are that version's CHANGELOG section and whose asset is `voyage-story-archiver-vX.Y.zip`: the `extension/` folder at that tag, without its tests.
+- [All releases](https://github.com/VVisher/voyage-story-archiver/releases)
+
+To cut a release (maintainers): bump the version in all four places, commit and push to `main`, then
+
+```bash
+npm run release              # checks versions + clean tree on origin/main, runs the tests, builds dist/<zip> and the notes
+npm run release -- --publish # the same, then tags vX.Y, pushes the tag and creates the GitHub release with the zip
+```
 
 ---
 
@@ -120,7 +143,8 @@ Run the full Node architecture, static lint, and ledger test suite from the repo
 ```bash
 npm test
 # or directly:
-node extension/tests/run-tests.js
+node extension/tests/run-tests.js   # the extension
+node tools/release.test.js          # version agreement + release packaging
 ```
 
 All release notes live in [extension/CHANGELOG.md](extension/CHANGELOG.md) (rendered directly by the popup's **Changes** tab).
