@@ -72,12 +72,14 @@ async function withPage(page, fn) {
 
 module.exports = async function runV48FullStateRequestTests(VSD) {
   const passive = { mode: VSD.MODE_PASSIVE };
-  const pollMs = VSD.FULL_STATE_POLL_MS;
+  const saved = { poll: VSD.FULL_STATE_POLL_MS, timeout: VSD.FULL_STATE_REQUEST_TIMEOUT_MS };
   VSD.FULL_STATE_POLL_MS = 5; // the page polls faster than a 24 MB reply arrives (here 20 ms)
+  VSD.FULL_STATE_REQUEST_TIMEOUT_MS = 80;
   try {
     await runCases(VSD, passive);
   } finally {
-    VSD.FULL_STATE_POLL_MS = pollMs;
+    VSD.FULL_STATE_POLL_MS = saved.poll;
+    VSD.FULL_STATE_REQUEST_TIMEOUT_MS = saved.timeout;
   }
 };
 
@@ -93,4 +95,19 @@ async function runCases(VSD, passive) {
   const opened = makePage({ editorState: { heroesVersion: 39, gameConfig: { saveId: '1679534' }, partyId: '8WblGqoM', entities: { old: {} } } });
   const fresh = await withPage(opened, () => VSD.worldState.collectStateOnly(passive));
   assert.deepStrictEqual(fresh.pristineState, opened.fullState, 'an editor snapshot left from before the request is not saved as the new state');
+
+  // No reply (a player who is not the room's host gets none): no state by the deadline; the lane falls back to its worker.
+  const silent = makePage({ answer: false });
+  const startedAt = Date.now();
+  const none = await withPage(silent, () => VSD.worldState.collectStateOnly(passive));
+  assert.strictEqual(none.pristineState, null, 'no reply, no state');
+  assert(Date.now() - startedAt < 1000, 'the wait ends at its deadline');
+  assert(none.diagnostics.stateTrace.some((line) => line.includes('no reply')), 'the trace says the request went unanswered');
+
+  // A page without the Voyage runtime (another frontend): nothing is asked.
+  const other = makePage();
+  other.document.documentElement = {};
+  const nothing = await withPage(other, () => VSD.worldState.collectStateOnly(passive));
+  assert.deepStrictEqual(other.requests, [], 'no runtime, no request');
+  assert.strictEqual(nothing.pristineState, null);
 }
