@@ -127,6 +127,8 @@
       catalogueEmpty: 'No stories locked in Catalogue yet. Lock one or more open story pages above — each story runs an initial baseline load and auto-appends new turns & diffs in parallel.',
       catalogueFolderHeading: 'Archive Folder',
       catalogueMoveFolderBtn: 'Move / Change…',
+      catalogueScanBtn: 'Scan',
+      catalogueRehydratedLog: (n, folder) => `Reconnected ${n} stor${n === 1 ? 'y' : 'ies'} from "${folder}"`,
       catalogueOpenSection: 'Open Story Pages',
       catalogueTrackedSection: 'Catalogue Trackers',
       catalogueAllOpenLocked: 'All currently open story pages are locked in Catalogue.',

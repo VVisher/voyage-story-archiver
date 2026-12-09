@@ -4,7 +4,7 @@
   'use strict';
 
   const CONFIG = {
-    VERSION: '4.5',
+    VERSION: '4.6',
     SCHEMA_VERSION: 2,
     DEFAULT_LOCALE: 'en',
     UI_THEME_VOYAGE: 'voyage',
@@ -52,6 +52,7 @@
     ACTION_CATALOGUE_RENAME: 'catalogueRenameSave',
     ACTION_CATALOGUE_DELETE: 'catalogueDeleteSave',
     ACTION_CATALOGUE_RECOVER: 'catalogueRecoverFromPrev',
+    ACTION_REHYDRATE_ARCHIVE: 'rehydrateFromArchive',
     ACTION_OFFSCREEN_FS_OP: 'offscreenFsOperation',
     ACTION_LOG: 'log',
     WORKER_HASH_FLAG: '#vsd-worker=1',
@@ -90,6 +91,7 @@
     DEST_ROOT: 'root',
     DEST_ASK: 'ask',
     DEFAULT_DOWNLOADS_SUBFOLDER: 'Voyage Stories',
+    ARCHIVE_ANCHOR_FILENAME: 'voyage_archiver_anchor.json',
     TURNS_JSONL_FILENAME: 'turns.jsonl',
     TURNS_META_FILENAME: 'turns_meta.json',
     TURN_DIFF_DIRNAME: 'turn-diff',

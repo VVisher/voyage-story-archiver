@@ -73,6 +73,7 @@ const LOAD_ORDER = [
   'src/backend/conversation-archive-store.js',
   'src/backend/manual-range-store.js',
   'src/backend/archive-migrator.js',
+  'src/backend/archive-rehydrator.js',
   'src/backend/catalogue-store.js',
   'src/ui/popup/catalogue-item-card.js',
   'src/page/react-state-probe.js',
@@ -478,6 +479,7 @@ function makeFsDirHandle(dirPath) {
     await require('./test_v42_conversations')(VSD, makeFsDirHandle, tmpRoot);
     require('./test_v43_changelog')(VSD, EXT_ROOT);
     await require('./test_v45_gamestate')(VSD, makeFsDirHandle, tmpRoot);
+    await require('./test_v46_rehydrator')(VSD, makeFsDirHandle, tmpRoot);
 
     console.log('ALL V3 ARCHITECTURE & COMPACTION TESTS PASSED');
   } finally {

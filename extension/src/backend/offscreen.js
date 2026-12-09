@@ -80,6 +80,23 @@
       const recovered = await M.recoverStoryFromPrev(prevHandle, rootHandle, message.item, { deleteSource: Boolean(message.deleteSource) });
       return { recovered };
     }
+    if (message.op === 'rehydrate') {
+      const rootHandle = await requireGrantedRoot();
+      return V.archiveRehydrator.scanAndRehydrateArchive(rootHandle, {
+        existingCatalogue: message.catalogue || {},
+        existingBounds: message.bounds || {},
+        existingSettings: message.settings || {}
+      });
+    }
+    if (message.op === 'writeAnchor') {
+      const rootHandle = await requireGrantedRoot();
+      await V.archiveRehydrator.writeAnchor(rootHandle, {
+        catalogue: message.catalogue || {},
+        baselineBounds: message.bounds || {},
+        settings: message.settings || {}
+      });
+      return { ok: true };
+    }
     throw new Error(`Unknown offscreen FS op: ${message.op}`);
   }
 

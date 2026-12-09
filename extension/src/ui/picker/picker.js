@@ -60,11 +60,26 @@
   async function finalizeGrantedHandle(handle) {
     await sendBg({ action: V.ACTION_ENSURE_OFFSCREEN });
     await V.archiveStore.saveRootHandle(handle);
-    const stored = (await chrome.storage.local.get(V.SETTINGS_KEY))[V.SETTINGS_KEY] || {};
-    stored.destination = V.DEST_ARCHIVE;
-    stored.archiveFolderName = handle.name;
-    await chrome.storage.local.set({ [V.SETTINGS_KEY]: stored });
-    log('info', `folder "${handle.name}" authorized (readwrite granted)`);
+    const cur = await chrome.storage.local.get([V.CATALOGUE_KEY, V.BASELINE_BOUNDS_KEY, V.SETTINGS_KEY]);
+    const rehydrated = await V.archiveRehydrator.scanAndRehydrateArchive(handle, {
+      existingCatalogue: cur[V.CATALOGUE_KEY] || {},
+      existingBounds: cur[V.BASELINE_BOUNDS_KEY] || {},
+      existingSettings: cur[V.SETTINGS_KEY] || {}
+    }).catch(() => null);
+    if (rehydrated) {
+      await chrome.storage.local.set({
+        [V.CATALOGUE_KEY]: rehydrated.catalogue,
+        [V.BASELINE_BOUNDS_KEY]: rehydrated.baselineBounds,
+        [V.SETTINGS_KEY]: rehydrated.settings
+      });
+      log('info', t('catalogueRehydratedLog', rehydrated.restoredCount, handle.name));
+    } else {
+      const stored = cur[V.SETTINGS_KEY] || {};
+      stored.destination = V.DEST_ARCHIVE;
+      stored.archiveFolderName = handle.name;
+      await chrome.storage.local.set({ [V.SETTINGS_KEY]: stored });
+      log('info', `folder "${handle.name}" authorized (readwrite granted)`);
+    }
     await sendBg({ action: V.ACTION_RESUME_PENDING });
     setTimeout(() => window.close(), V.PICKER_CLOSE_DELAY_MS);
   }
@@ -107,7 +122,7 @@
     }
     try {
       // Must be invoked synchronously on the click gesture!
-      const pickerPromise = window.showDirectoryPicker({ mode: 'readwrite' });
+      const pickerPromise = window.showDirectoryPicker({ mode: 'readwrite', startIn: 'downloads' });
       const newHandle = await pickerPromise;
       let perm = newHandle.queryPermission ? await newHandle.queryPermission({ mode: 'readwrite' }) : 'granted';
       if (perm !== 'granted' && newHandle.requestPermission) {

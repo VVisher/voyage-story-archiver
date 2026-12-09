@@ -14,7 +14,7 @@
   const STATIC_TEXT_IDS = {
     title: 'popupTitle', 'section-story': 'popupSectionStory', 'section-turns': 'popupSectionTurns',
     'section-range': 'popupSectionRange', 'section-state': 'popupSectionState', 'section-conv': 'popupSectionConv',
-    'section-cat-folder': 'catalogueFolderHeading', 'cat-move-folder': 'catalogueMoveFolderBtn',
+    'section-cat-folder': 'catalogueFolderHeading', 'cat-scan-archive': 'catalogueScanBtn', 'cat-move-folder': 'catalogueMoveFolderBtn',
     'cat-grant-folder': 'grantArchiveBtn', 'section-cat-open': 'catalogueOpenSection',
     'section-cat-tracked': 'catalogueTrackedSection', 'target-label': 'popupTarget', 'mode-label': 'popupMode',
     'track-save-label': 'popupTrackSave', 'from-label': 'popupFrom', 'to-label': 'popupTo', hint: 'popupHint',
@@ -276,6 +276,14 @@
   $('log-copy').addEventListener('click', async () => { await V.logView.copyToClipboard(); log('info', t('logCopied')); });
 
   $('choose-archive').addEventListener('click', () => openFolderWindow('migrate'));
+  $('cat-scan-archive').addEventListener('click', async () => {
+    const st = await V.archiveStore.getHandleStatus();
+    if (!st.configured) { await openFolderWindow('pick'); return; }
+    if (st.permission !== 'granted') { await openFolderWindow('grant'); return; }
+    const res = await sendBg({ action: V.ACTION_REHYDRATE_ARCHIVE });
+    if (res && res.ok) await refreshCatalogueUiState();
+    else await openFolderWindow('grant');
+  });
   $('cat-move-folder').addEventListener('click', () => openFolderWindow('migrate'));
   $('grant-archive').addEventListener('click', () => openFolderWindow('grant'));
   $('cat-grant-folder').addEventListener('click', () => openFolderWindow('grant'));

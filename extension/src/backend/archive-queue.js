@@ -108,6 +108,7 @@
       const path = `${out.folderRootName}/${out.res.folderName}/`;
       const summary = t('archiveSummary', out.res);
       log('info', `${summary} -> ${path}`);
+      scheduleAnchorSync();
       return { path, summary, res: out.res };
     }).catch((err) => {
       log('error', `archive write failed: ${err.message}`);
@@ -147,6 +148,7 @@
       const path = `${out.folderRootName}/${out.res.folderName}/`;
       const summary = t('stateArchiveSummary', out.res);
       log('info', `${summary} -> ${path}`);
+      scheduleAnchorSync();
       return { path, summary, res: out.res };
     }).catch((err) => {
       log('error', `gameState write failed: ${err.message}`);
@@ -154,6 +156,22 @@
     });
     stateChain = job.catch(() => {});
     return job;
+  }
+
+  let anchorTimer = null;
+  function scheduleAnchorSync() {
+    clearTimeout(anchorTimer);
+    anchorTimer = setTimeout(async () => {
+      try {
+        const cur = await chrome.storage.local.get([V.CATALOGUE_KEY, V.BASELINE_BOUNDS_KEY, V.SETTINGS_KEY]);
+        const payload = { catalogue: cur[V.CATALOGUE_KEY] || {}, bounds: cur[V.BASELINE_BOUNDS_KEY] || {}, settings: cur[V.SETTINGS_KEY] || {} };
+        if (await ensureOffscreenHost()) await callOffscreenOp({ op: 'writeAnchor', ...payload });
+        else {
+          const h = await requireDirectRootHandle();
+          await V.archiveRehydrator.writeAnchor(h, payload);
+        }
+      } catch (_) { /* best-effort anchor sync */ }
+    }, 300);
   }
 
   function enqueueConversationSave(conversation, options = {}) {
@@ -169,6 +187,7 @@
       const path = `${out.folderRootName}/${out.res.folderName}/${V.CONVERSATIONS_DIRNAME}/`;
       const summary = t('convArchiveSummary', out.res);
       log('info', `${summary} -> ${path}`);
+      scheduleAnchorSync();
       return { path, summary, res: out.res };
     }).catch((err) => {
       log('error', `conversation write failed: ${err.message}`);

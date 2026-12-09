@@ -3,6 +3,11 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.6 - Archive Anchor & Zero-Loss Disk Re-Hydration
+- Added: Root anchor ledger (`voyage_archiver_anchor.json`) synced automatically inside your Archive folder alongside deep depth-2 disk scanning (`archive-rehydrator.js`).
+- Added: Reconnecting or granting your Archive folder after a browser restart, extension move, or profile switch automatically restores saved stories, custom names, gameState/conversation metadata, and baseline bounds (plus manual `Scan` button in Catalogue).
+- Changed: Directory picker opens directly inside `Downloads` (`startIn: 'downloads'`), and nested story folders (e.g. `Lisandre/<saveId>_*`) resolve cleanly in place.
+
 ## 4.5 - Dedicated gamestate/ folder & State Editor capture fix
 - Added: Moved Game State files (`state_latest.json`, `state_meta.json`, `gst-diff/`) into `<story>/gamestate/` with automatic migration of legacy root-level state files.
 - Fixed: Removed stray conversation code inside `HTMLAnchorElement.prototype.click` in `page-hook.js`, added `dispatchEvent` download interception, and raised State Editor JSON timeout to 20s.

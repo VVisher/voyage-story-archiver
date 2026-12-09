@@ -16,6 +16,7 @@ importScripts(
   './manual-range-store.js',
   './archive-queue.js',
   './archive-migrator.js',
+  './archive-rehydrator.js',
   './catalogue-store.js',
   './download-writer.js',
   './worker-runner.js'
@@ -48,9 +49,31 @@ importScripts(
   const callOffscreenOp = Q.callOffscreenOp;
 
   // Spin up offscreen host immediately if an archive handle is already stored
-  V.archiveStore.loadRootHandle().then((h) => {
-    if (h) ensureOffscreenHost();
+  V.archiveStore.loadRootHandle().then(async (h) => {
+    if (!h) return;
+    await ensureOffscreenHost();
+    const cur = await chrome.storage.local.get([V.CATALOGUE_KEY, V.BASELINE_BOUNDS_KEY, V.SETTINGS_KEY]);
+    if (Object.keys(cur[V.CATALOGUE_KEY] || {}).length === 0) {
+      await rehydrateArchiveIntoStorage().catch(() => {});
+    }
   }).catch(() => {});
+
+  async function rehydrateArchiveIntoStorage() {
+    const cur = await chrome.storage.local.get([V.CATALOGUE_KEY, V.BASELINE_BOUNDS_KEY, V.SETTINGS_KEY]);
+    const out = await callOffscreenOp({
+      op: 'rehydrate',
+      catalogue: cur[V.CATALOGUE_KEY] || {},
+      bounds: cur[V.BASELINE_BOUNDS_KEY] || {},
+      settings: cur[V.SETTINGS_KEY] || {}
+    });
+    await chrome.storage.local.set({
+      [V.CATALOGUE_KEY]: out.catalogue,
+      [V.BASELINE_BOUNDS_KEY]: out.baselineBounds,
+      [V.SETTINGS_KEY]: out.settings
+    });
+    log('info', t('catalogueRehydratedLog', out.restoredCount, out.folderName));
+    return out;
+  }
 
   async function buildAutoWorkerOptions() {
     const settings = (await chrome.storage.local.get(V.SETTINGS_KEY))[V.SETTINGS_KEY] || {};
@@ -163,6 +186,7 @@ importScripts(
 
   // Resume any export or Catalogue tracking action queued right before opening the permission grant window
   async function resumePendingAfterGrant() {
+    await rehydrateArchiveIntoStorage().catch(() => {});
     const stored = await chrome.storage.local.get(V.PENDING_GRANT_ACTION_KEY);
     const pending = stored[V.PENDING_GRANT_ACTION_KEY];
     if (!pending) return;
@@ -214,6 +238,13 @@ importScripts(
       handleCatalogueFsRoute(message).then(
         (res) => sendResponse({ ok: true, ...res }),
         (error) => sendResponse({ ok: false, error: error.message })
+      );
+      return true;
+    }
+    if (message.action === V.ACTION_REHYDRATE_ARCHIVE) {
+      rehydrateArchiveIntoStorage().then(
+        (res) => sendResponse({ ok: true, ...res }),
+        (error) => sendResponse({ ok: false, error: error.message, needsGrant: Boolean(error.needsGrant) })
       );
       return true;
     }

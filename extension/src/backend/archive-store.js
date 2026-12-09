@@ -115,8 +115,14 @@
     const prefix = `${saveId}_`;
     if (typeof rootHandle.entries === 'function') {
       for await (const [name, entry] of rootHandle.entries()) {
-        if (entry.kind === 'directory' && (name === String(saveId) || name.startsWith(prefix))) {
-          return { dir: entry, folderName: name };
+        if (entry.kind !== 'directory') continue;
+        if (name === String(saveId) || name.startsWith(prefix)) return { dir: entry, folderName: name };
+        if (typeof entry.entries === 'function' && !['gamestate', 'conversations', 'manual', 'turn-diff', 'compaction-diff'].includes(name)) {
+          for await (const [subName, subEntry] of entry.entries()) {
+            if (subEntry.kind === 'directory' && (subName === String(saveId) || subName.startsWith(prefix))) {
+              return { dir: subEntry, folderName: `${name}/${subName}` };
+            }
+          }
         }
       }
     }
