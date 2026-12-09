@@ -228,12 +228,12 @@
     return null;
   }
 
-  async function waitAfterPrevClick(prevOldest, prevSummaryCount) {
+  async function waitAfterPrevClick(prevOldest, prevSummaryCount, toTop) {
     const V = globalThis.VSD;
     const deadline = Date.now() + V.EXPAND_LOAD_WAIT_MS;
     await V.worldState.sleep(V.EXPAND_PAUSE_MS);
     while (Date.now() < deadline) {
-      scrollFeedToTop();
+      toTop();
       const curOldest = oldestVisibleTurn();
       if (curOldest !== null && (prevOldest === null || curOldest < prevOldest)) return true;
       if (readCompactedSummaries().length > prevSummaryCount) return true;
@@ -246,8 +246,10 @@
     return false;
   }
 
-  async function expandAllTurns(diagnostics, untilTurn = null, emitProgress = null) {
+  /** opts.inPlace (the player's own tab): Show Previous Turns is clicked where it is and the feed is never scrolled. */
+  async function expandAllTurns(diagnostics, untilTurn = null, emitProgress = null, opts = {}) {
     const V = globalThis.VSD;
+    const toTop = opts.inPlace ? () => {} : scrollFeedToTop;
     let clicks = 0;
     let missingRetries = 0;
     const target = untilTurn === null ? 0 : untilTurn;
@@ -258,11 +260,11 @@
       for (const item of readTurns()) harvestedMap.set(item.turn, item);
     };
 
-    scrollFeedToTop();
+    toTop();
     await V.worldState.sleep(V.EXPAND_PAUSE_MS);
 
     for (let i = 0; i < V.MAX_EXPAND_CLICKS_COUNT; i++) {
-      scrollFeedToTop();
+      toTop();
       harvestBeat();
       const oldest = oldestVisibleTurn();
       if (emitProgress) emitProgress({ phase: 'windback', current: oldest ?? latest, target, latest });
@@ -285,7 +287,7 @@
         }
         // Final settle check at top of scrollview before declaring windback exhausted
         await V.worldState.sleep(V.EXPAND_PAUSE_MS);
-        scrollFeedToTop();
+        toTop();
         if (findShowPreviousButton()) continue;
         reachedEnd = true;
         break;
@@ -301,7 +303,7 @@
       const prevSummaries = readCompactedSummaries().length;
       button.click();
       clicks += 1;
-      await waitAfterPrevClick(prevOldest, prevSummaries);
+      await waitAfterPrevClick(prevOldest, prevSummaries, toTop);
     }
 
     harvestBeat();

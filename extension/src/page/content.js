@@ -144,10 +144,11 @@
     const TP = V.toastProgress;
     if (busy) return;
     busy = true;
-    const report = delivery === 'report';
-    if (report) isWorkerTab = true;
-    const onProgress = report ? (p) => sendRuntime({ action: V.ACTION_PROGRESS, progress: p }) : TP.showProgress;
-    if (!report) TP.showProgress({ phase: 'waiting' });
+    const worker = delivery === 'report';
+    const report = worker || delivery === 'origin';
+    if (worker) isWorkerTab = true;
+    const onProgress = worker ? (p) => sendRuntime({ action: V.ACTION_PROGRESS, progress: p }) : TP.showProgress;
+    if (!worker) TP.showProgress({ phase: 'waiting' });
     const isAuto = !report && options.mode === V.MODE_AUTO;
     const useArchive = options.save && options.save.destination === V.DEST_ARCHIVE;
     let escalated = false;
@@ -236,10 +237,11 @@
     const TP = V.toastProgress;
     if (stateBusy) return;
     stateBusy = true;
-    const report = delivery === 'report';
-    if (report) isWorkerTab = true;
-    const onProgress = report ? (p) => sendRuntime({ action: V.ACTION_PROGRESS, progress: p }) : TP.showProgress;
-    if (!report) TP.showProgress({ phase: 'state' });
+    const worker = delivery === 'report';
+    const report = worker || delivery === 'origin';
+    if (worker) isWorkerTab = true;
+    const onProgress = worker ? (p) => sendRuntime({ action: V.ACTION_PROGRESS, progress: p }) : TP.showProgress;
+    if (!worker) TP.showProgress({ phase: 'state' });
     const isAuto = !report && options.mode === V.MODE_AUTO;
     const useArchive = !options.save || options.save.destination === V.DEST_ARCHIVE;
 
@@ -320,8 +322,8 @@
         return sendResponse({ ok: true });
       }
       if (request.action === V.ACTION_TOAST) { V.toastProgress.stopProgress(); V.toastProgress.showToast(request.text, request.isError); return sendResponse({ ok: true }); }
-      if (request.action === V.ACTION_SAVE) { saveStory(request.range, request.options, request.delivery); return sendResponse({ started: true }); }
-      if (request.action === V.ACTION_SAVE_STATE) { saveStateOnly(request.options, request.delivery); return sendResponse({ started: true }); }
+      if (request.action === V.ACTION_SAVE) { const started = !busy; saveStory(request.range, request.options, request.delivery); return sendResponse({ started }); }
+      if (request.action === V.ACTION_SAVE_STATE) { const started = !stateBusy; saveStateOnly(request.options, request.delivery); return sendResponse({ started }); }
       if (request.action === V.ACTION_SAVE_CONV) { V.conversationLane.saveActiveNow(request.options, { callHook, sendRuntime, safeName }); return sendResponse({ started: true }); }
       sendResponse({ ok: false });
     });

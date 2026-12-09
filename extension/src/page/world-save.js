@@ -295,7 +295,7 @@
     let preHasPrev = null;
     if (!passive) {
       const wanted = neededFloor(options.range);
-      await V.worldDom.expandAllTurns(diagnostics, wanted, emit);
+      await V.worldDom.expandAllTurns(diagnostics, wanted, emit, { inPlace: Boolean(options.inPlace) });
       preDomTurns = mergeDomTurns(diagnostics.harvestedTurns, V.worldDom.readTurns());
       preSummaries = V.worldDom.readCompactedSummaries();
       preHasPrev = Boolean(V.worldDom.findShowPreviousButton());
@@ -304,7 +304,7 @@
     const latestVisible = preDomTurns && preDomTurns.length > 0
       ? preDomTurns[preDomTurns.length - 1].turn
       : V.worldDom.latestVisibleTurn();
-    const needEditor = Boolean(options.includeState) || !preDomTurns || preDomTurns.length === 0;
+    const needEditor = !options.inPlace && (Boolean(options.includeState) || !preDomTurns || preDomTurns.length === 0);
     const found = await V.worldSave.obtainState(latestVisible, diagnostics, passive, needEditor);
     if (!found || !Array.isArray(found.turnData) || found.turnData.length === 0) {
       const pageStory = await V.worldSave.fromPage(diagnostics, base, passive, preDomTurns, preSummaries, preHasPrev);
