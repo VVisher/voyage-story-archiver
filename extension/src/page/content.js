@@ -256,7 +256,8 @@
         return;
       }
       if (!statePayload || !statePayload.pristineState) {
-        throw new Error(t('passiveNoState'));
+        const why = options.mode === V.MODE_INTERACTIVE && Array.isArray(warns) && warns.length ? warns.join(' | ') : null;
+        throw new Error(why || t('passiveNoState'));
       }
       if (useArchive) {
         if (report) {

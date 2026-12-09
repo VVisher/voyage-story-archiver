@@ -263,7 +263,9 @@
       CREATOR_TOOLS_RE: /Creator Tools/i,
       STATE_EDITOR_ENTRY_RE: /State Editor/i,
       ALL_SECTIONS_RE: /All Sections/i,
-      DOWNLOAD_JSON_BTN_RE: /Download JSON/i
+      DOWNLOAD_JSON_BTN_RE: /Download JSON/i,
+      STATE_LOCATION_NAV: 'nav[aria-label="State location"]',
+      STATE_ROOT_CRUMB_RE: /^Game state$/i
     }
   };
 

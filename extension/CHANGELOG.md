@@ -6,6 +6,8 @@ The popup's **Changes** tab renders this file directly, so this is the only plac
 ## 4.8 - Polish & pinned-pill fix
 - Fixed: The on-page Turn pill no longer throws `V is not defined` when a save toast folds while its drawer is pinned open.
 - Fixed: After the extension is updated or reloaded, Voyage tabs left open no longer throw "Extension context invalidated"; the old pill quietly removes itself (press F5 on the tab to get the new one).
+- Fixed: Game State on alpha.voyage.io: the State Editor there opens on a sub-section, so the archiver now steps to the state root ("Game state") before "Download JSON".
+- Fixed: When the background Game State window fails, the error names the State Editor step that failed instead of "not captured passively".
 - Changed: Catalogue story cards keep the title on the left (long titles end in an ellipsis) and the status badges on the right.
 - Changed: Turn stats sit in their own framed header with the saved range on the right; popup and drawer are 16px wider.
 - Changed: Shorter "How to read it" labels, so no option is cut off in the popup.

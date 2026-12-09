@@ -151,6 +151,21 @@
     }
   }
 
+  /** alpha.voyage.io opens the State Editor on a sub-section, and "Download JSON" exists only at the root:
+   *  the first breadcrumb of nav[aria-label="State location"] ("Game state") goes there. */
+  async function openStateRoot(trace) {
+    const V = globalThis.VSD;
+    const U = V.UI_SELECTORS;
+    if (V.reactStateProbe.findInnermostButton(U.DOWNLOAD_JSON_BTN_RE)) return;
+    const nav = document.querySelector(U.STATE_LOCATION_NAV);
+    const crumbs = nav ? [...nav.querySelectorAll('button, a, [role="button"]')] : [];
+    const root = crumbs.find((el) => U.STATE_ROOT_CRUMB_RE.test((el.textContent || '').trim()));
+    if (!root) return;
+    trace.push(`state-editor: opening the state root ("${(root.textContent || '').trim()}")`);
+    root.click();
+    await sleep(V.UI_STEP_PAUSE_MS);
+  }
+
   async function fromStateEditor(trace = []) {
     const V = globalThis.VSD;
     const U = V.UI_SELECTORS;
@@ -184,6 +199,7 @@
         allBtn.click();
         await sleep(V.UI_STEP_PAUSE_MS);
       }
+      await openStateRoot(trace);
       const { text, via } = await readAllSectionsStateText(trace);
       return { state: JSON.parse(text), via, url: null };
     } finally {
