@@ -89,6 +89,11 @@
     };
   }
 
+  function isJsonObjectText(txt) {
+    if (typeof txt !== 'string' || !txt.trimStart().startsWith('{')) return false;
+    try { return JSON.parse(txt) !== null; } catch (_) { return false; }
+  }
+
   /** Clicks State Editor's "Download JSON" and intercepts Blob / data: / showSaveFilePicker in memory. */
   V.captureStateViaDownloadBlob = async function captureStateViaDownloadBlob(triggerClickFn, timeoutMs) {
     const text = await new Promise((resolve, reject) => {
@@ -98,7 +103,7 @@
       }, timeoutMs);
       activeDownloadCapture = {
         resolveText(txt) {
-          if (!txt) return;
+          if (!isJsonObjectText(txt)) return; // another script's Blob made meanwhile: keep waiting for the state file
           clearTimeout(timer);
           resolve(txt);
         }
