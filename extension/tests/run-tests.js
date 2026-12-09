@@ -481,6 +481,7 @@ function makeFsDirHandle(dirPath) {
     await require('./test_v45_gamestate')(VSD, makeFsDirHandle, tmpRoot);
     await require('./test_v46_rehydrator')(VSD, makeFsDirHandle, tmpRoot);
     require('./test_v48_hud_fold')(VSD, EXT_ROOT);
+    await require('./test_v48_ext_context')(VSD, EXT_ROOT);
 
     console.log('ALL V3 ARCHITECTURE & COMPACTION TESTS PASSED');
   } finally {

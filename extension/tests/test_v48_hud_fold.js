@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const { makeChrome } = require('./test_v48_ext_context');
 
 function makeFakeElement() {
   const classes = new Set();
@@ -28,7 +29,7 @@ function makeFakeElement() {
   };
 }
 
-function loadToastProgress(VSD, extRoot) {
+function loadToastProgress(VSD, extRoot, chrome = null) {
   const timers = new Map();
   let nextTimer = 1;
   const drawer = { opened: false };
@@ -51,6 +52,7 @@ function loadToastProgress(VSD, extRoot) {
   });
   ctx.VSD = {
     ...VSD,
+    ext: undefined,
     hudPosition: {
       bindDraggable: (_el, callbacks) => { pill.callbacks = callbacks; },
       hasSavedPosition: () => false
@@ -61,6 +63,11 @@ function loadToastProgress(VSD, extRoot) {
       isOpen: () => drawer.opened
     }
   };
+  if (chrome) {
+    ctx.chrome = chrome;
+    const extRel = 'src/shared/ext-context.js';
+    vm.runInContext(fs.readFileSync(path.join(extRoot, extRel), 'utf8'), ctx, { filename: extRel });
+  }
   const rel = 'src/page/toast-progress.js';
   vm.runInContext(fs.readFileSync(path.join(extRoot, rel), 'utf8'), ctx, { filename: rel });
   const fireTimers = () => {
@@ -68,7 +75,7 @@ function loadToastProgress(VSD, extRoot) {
     timers.clear();
     pending.forEach((fn) => fn());
   };
-  return { hud: ctx.VSD.toastProgress, pill, drawer, fireTimers };
+  return { hud: ctx.VSD.toastProgress, ext: ctx.VSD.ext, root, pill, drawer, fireTimers };
 }
 
 module.exports = function runV48HudFoldTests(VSD, extRoot) {
@@ -89,4 +96,17 @@ module.exports = function runV48HudFoldTests(VSD, extRoot) {
   closed.drawer.opened = false;
   closed.hud.showToast('Saved');
   assert.doesNotThrow(closed.fireTimers, 'fold timer must not throw when the pinned drawer was closed elsewhere');
+
+  // After an extension reload/update the orphaned pill takes itself off the page and stays off.
+  const chrome = makeChrome();
+  const orphan = loadToastProgress(VSD, extRoot, chrome);
+  orphan.hud.syncTrackedState({ tracked: true, onStoryPage: true, saveId: '1623613', lastTurn: 672 });
+  const pillEl = orphan.root.children.find((n) => n.id === VSD.HUD_ROOT_ID);
+  assert(pillEl && pillEl.isConnected, 'the pill is on the page while the extension is alive');
+  chrome.invalidate();
+  orphan.ext.check();
+  assert.strictEqual(pillEl.isConnected, false, 'the orphaned pill is removed once the extension context is lost');
+  orphan.hud.syncTrackedState({ tracked: true, onStoryPage: true, saveId: '1623613', lastTurn: 673 });
+  orphan.hud.showToast('late toast');
+  assert(!orphan.root.children.some((n) => n.isConnected), 'nothing re-creates the pill on a dead context');
 };
