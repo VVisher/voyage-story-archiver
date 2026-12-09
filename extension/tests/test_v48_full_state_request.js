@@ -6,6 +6,9 @@
 // to its Home page while the player's tab holds the room), no UI.
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const assert = require('assert');
 
 const observable = (read, children = {}) => Object.assign(function observable() {}, { peek: read }, children);
@@ -70,7 +73,39 @@ async function withPage(page, fn) {
   }
 }
 
-module.exports = async function runV48FullStateRequestTests(VSD) {
+/** The Game State lane, its log captured: a save from the player's tab says so, with the read's time. */
+async function laneLogsTheTabRead(VSD, extRoot) {
+  const logs = [];
+  let dispatches = 0;
+  const entry = { enabled: true, saveGameState: true, lastStateUuid: 'u80', lastStateTurn: 80 };
+  const V = {
+    ...VSD,
+    STATE_LANE_SETTLE_MS: 0,
+    ext: { storageGet: async () => ({ [VSD.CATALOGUE_KEY]: { 1679534: entry }, [VSD.SETTINGS_KEY]: {} }) },
+    toastProgress: { syncTrackedState() {}, showSaveUpdate() {}, showToast() {} },
+    logger: { log: (level, area, text) => logs.push(`${level} ${area} ${text}`) }
+  };
+  const ctx = vm.createContext({
+    VSD: V, URLSearchParams, setTimeout, clearTimeout, setInterval: () => 0, Date,
+    location: { pathname: '/play', search: '?saveId=1679534&room=TEST', href: 'https://alpha.voyage.io/play?saveId=1679534' }
+  });
+  const rel = 'src/page/state-sync-lane.js';
+  vm.runInContext(fs.readFileSync(path.join(extRoot, rel), 'utf8'), ctx, { filename: rel });
+  const deps = {
+    callHook: async () => ({ statePayload: { pristineState: { entities: {} }, via: 'state-editor:full-state-request', stateTurn: 81 } }),
+    sendRuntime: async (msg) => {
+      if (msg.action === VSD.ACTION_STATE_SYNC_BG) dispatches += 1;
+      return { ok: true, res: { stateResult: { outcome: 'updated', turn: 81 } } };
+    }
+  };
+  ctx.VSD.stateSyncLane.notifyTurnObserved('1679534', 81, 'save|1679534', deps);
+  await new Promise((r) => setTimeout(r, 30));
+  assert.strictEqual(dispatches, 0, 'state from the tab: no worker');
+  assert(logs.some((l) => /gst-lane .*state-editor:full-state-request.* @ t81 in \d+ ms/.test(l)), `the lane logs where the state came from: ${logs.join(' | ')}`);
+}
+
+module.exports = async function runV48FullStateRequestTests(VSD, extRoot) {
+  await laneLogsTheTabRead(VSD, extRoot);
   const passive = { mode: VSD.MODE_PASSIVE };
   const saved = { poll: VSD.FULL_STATE_POLL_MS, timeout: VSD.FULL_STATE_REQUEST_TIMEOUT_MS };
   VSD.FULL_STATE_POLL_MS = 5; // the page polls faster than a 24 MB reply arrives (here 20 ms)
