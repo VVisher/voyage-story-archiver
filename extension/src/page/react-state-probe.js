@@ -15,6 +15,29 @@
     return false;
   }
 
+  // alpha.voyage.io: a legend-state store (`state$`, a callable observable with `.peek()`); the game is gameplay.gameState
+  let liveStoreRead = null;
+
+  function hasPeek(val) {
+    if (!val || (typeof val !== 'object' && typeof val !== 'function')) return false;
+    try {
+      return typeof val.peek === 'function';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function readLegendStore(store) {
+    const V = globalThis.VSD;
+    try {
+      const raw = store.peek();
+      const gameState = raw && raw.gameplay && raw.gameplay.gameState;
+      return gameState && V.compaction.looksLikeGameState(gameState) ? gameState : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   const SKIP_OBJECT_KEYS = new Set([
     '_owner', '_self', '_source', '_debugOwner', '_debugSource', '__v_raw',
     'children', 'ownerDocument', 'parentNode', 'prev', 'return', 'sibling', 'child', 'alternate'
@@ -69,6 +92,15 @@
       } catch (_) {
         continue;
       }
+      if (hasPeek(child)) {
+        // an observable: read its value once, never walk its proxy tree
+        const storeHit = readLegendStore(child);
+        if (storeHit) {
+          liveStoreRead = () => readLegendStore(child);
+          return storeHit;
+        }
+        continue;
+      }
       if (child && typeof child === 'object') {
         const hit = scanPlainObject(child, visited, budget, depth + 1);
         if (hit) return hit;
@@ -108,8 +140,14 @@
   }
 
   /** Walk mounted React Fiber nodes & hooks to locate the live in-memory Voyage game state. */
-  function findStateInReactTree() {
+  function findStateInReactTree({ clone = true } = {}) {
     const V = globalThis.VSD;
+    const take = (hit) => (clone ? cloneValidState(hit) : hit);
+    if (liveStoreRead) {
+      const live = liveStoreRead();
+      if (live) return take(live);
+      liveStoreRead = null;
+    }
     const roots = findFiberRoots();
     if (roots.length === 0) return null;
 
@@ -128,17 +166,17 @@
 
       if (fiber.stateNode && typeof fiber.stateNode === 'object' && !(typeof Node !== 'undefined' && fiber.stateNode instanceof Node)) {
         const hitNode = scanPlainObject(fiber.stateNode, visited, budget, 0);
-        if (hitNode) return cloneValidState(hitNode);
+        if (hitNode) return take(hitNode);
       }
 
       if (fiber.memoizedProps && typeof fiber.memoizedProps === 'object') {
         const hitProps = scanPlainObject(fiber.memoizedProps, visited, budget, 0);
-        if (hitProps) return cloneValidState(hitProps);
+        if (hitProps) return take(hitProps);
       }
 
       if (fiber.type && fiber.type._context && fiber.type._context._currentValue) {
         const hitProvider = scanPlainObject(fiber.type._context._currentValue, visited, budget, 0);
-        if (hitProvider) return cloneValidState(hitProvider);
+        if (hitProvider) return take(hitProvider);
       }
 
       let ctxItem = fiber.dependencies && fiber.dependencies.firstContext;
@@ -147,7 +185,7 @@
         ctxSteps += 1;
         if (ctxItem.memoizedValue && typeof ctxItem.memoizedValue === 'object') {
           const hitCtx = scanPlainObject(ctxItem.memoizedValue, visited, budget, 0);
-          if (hitCtx) return cloneValidState(hitCtx);
+          if (hitCtx) return take(hitCtx);
         }
         ctxItem = ctxItem.next;
       }
@@ -157,10 +195,10 @@
       while (hook && typeof hook === 'object' && hookSteps < V.MAX_HOOK_CHAIN_STEPS_COUNT) {
         hookSteps += 1;
         const hitState = scanPlainObject(hook.memoizedState ?? hook, visited, budget, 0);
-        if (hitState) return cloneValidState(hitState);
+        if (hitState) return take(hitState);
         if (hook.queue && hook.queue.lastRenderedState) {
           const hitQueue = scanPlainObject(hook.queue.lastRenderedState, visited, budget, 0);
-          if (hitQueue) return cloneValidState(hitQueue);
+          if (hitQueue) return take(hitQueue);
         }
         hook = hook.next;
       }

@@ -25,6 +25,7 @@
   function looksLikeGameState(obj) {
     if (!isObj(obj)) return false;
     if (obj.heroesVersion !== undefined && isObj(obj.parties)) return true;
+    if (obj.heroesVersion !== undefined && isObj(obj.gameConfig) && isObj(obj.entities)) return true; // alpha
     if (isObj(obj.entities)) {
       if (isObj(obj.entities.parties)) return true;
       if ((isObj(obj.entities.characters) || isObj(obj.entities.players)) && (isObj(obj.world) || Number.isFinite(obj.ticks))) return true;
