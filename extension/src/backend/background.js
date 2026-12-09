@@ -8,7 +8,7 @@ importScripts(
   '../core/compaction.js',
   '../core/formatters.js',
   '../core/state-diff.js',
-  '../core/turn-ledger.js',
+  '../core/turn-reread.js', '../core/turn-ledger.js',
   '../core/conversation-ledger.js',
   './archive-store.js',
   './state-archive-store.js',

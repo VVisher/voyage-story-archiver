@@ -180,14 +180,9 @@
         const prevClean = V.formatters.cleanTurn(rawToCleanInput(inc.number, prev.origin, prev.raw, null));
         const incClean = V.formatters.cleanTurn(rawToCleanInput(inc.number, inc.origin, inc.raw, null));
         if (incClean.narrative.length > prevClean.narrative.length && incClean.narrative.startsWith(prevClean.narrative)) grewTurns.push(inc.number);
-        const sameBody = prevClean.narrative === incClean.narrative
-          && JSON.stringify(prevClean.playerInput || null) === JSON.stringify(incClean.playerInput || null);
-        const prevUpd = prevClean.updates || [];
-        const incUpd = incClean.updates || [];
-        // Ignore alpha.voyage.io collapsing a turn footer drawer (`w_thumbsup`/`Inventory Update` -> `w_chevron_right`)
-        if (sameBody && (JSON.stringify(prevUpd) === JSON.stringify(incUpd) || (incUpd.length === 0 && prevUpd.length > 0))) {
-          continue;
-        }
+        // A read with no words or updates the kept one lacks (no skill-check roll in the history feed, a collapsed
+        // footer drawer, joined paragraphs) is the same turn seen less: the kept read stays, no turn-diff.
+        if (V.turnReread.rereadKind(prevClean, incClean) !== 'changed') continue;
       }
 
       const diffUuid = D.makeUuid();

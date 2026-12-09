@@ -66,6 +66,7 @@ const LOAD_ORDER = [
   'src/core/compaction.js',
   'src/core/formatters.js',
   'src/core/state-diff.js',
+  'src/core/turn-reread.js',
   'src/core/turn-ledger.js',
   'src/core/conversation-ledger.js',
   'src/backend/archive-store.js',
