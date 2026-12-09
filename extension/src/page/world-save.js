@@ -168,10 +168,10 @@
     return finalizeCompaction(story, diagnostics, combinedPre, preHasPrev);
   }
 
+  /** A turn still waiting for its narrative (world-dom marks it pending) never reaches the append-only archive. */
   function mergeDomTurns(harvestedTurns, liveDomTurns) {
     const byTurn = new Map();
-    for (const item of harvestedTurns || []) byTurn.set(item.turn, item);
-    for (const item of liveDomTurns || []) byTurn.set(item.turn, item);
+    for (const item of [...(harvestedTurns || []), ...(liveDomTurns || [])]) if (!item.pending) byTurn.set(item.turn, item);
     return [...byTurn.values()].sort((a, b) => a.turn - b.turn);
   }
 

@@ -96,6 +96,12 @@
     if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
   }
 
+  /** After a reload alpha draws the current turn's footer before its narrative; until then its feedback row has no Replay. */
+  function isNarrativePending(block) {
+    const V = globalThis.VSD;
+    return Boolean(block.querySelector(V.TURN_FEEDBACK_SELECTOR)) && !block.querySelector(V.TURN_REPLAY_SELECTOR);
+  }
+
   function readTurns() {
     const V = globalThis.VSD;
     const labels = [...document.querySelectorAll('body *')].filter(
@@ -105,7 +111,9 @@
     for (const label of labels) {
       const block = turnBlock(label);
       const number = Number((label.textContent || '').trim().match(V.TURN_LABEL_RE)[1]);
-      byNumber.set(number, { turn: number, text: (block.innerText || '').trim() });
+      const item = { turn: number, text: (block.innerText || '').trim() };
+      if (isNarrativePending(block)) item.pending = true;
+      byNumber.set(number, item);
     }
     return [...byNumber.values()].sort((a, b) => a.turn - b.turn);
   }

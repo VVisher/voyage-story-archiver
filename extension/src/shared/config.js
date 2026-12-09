@@ -236,6 +236,9 @@
     PLAYER_NAME_SELECTOR: '[data-player-name]',
     PREV_TURNS_RE: /^(?:show|load|view)\s+(?:previous|older|earlier)\s+turns?$/i,
     TURN_LABEL_RE: /^Turn\s+(\d+)$/i,
+    // alpha: the current turn's feedback row offers "Replay this scene" only once the turn has narrative entries
+    TURN_FEEDBACK_SELECTOR: '[aria-label="Give positive feedback for this turn"]',
+    TURN_REPLAY_SELECTOR: '[aria-label="Replay this scene"]',
     COMPACTION_HEADING_RE: /^Turns?\s+(\d+)\s*[-–—]\s*(\d+)$/i,
     COMPACTION_SPAN_RE: /\bTurns?\s+(\d+)\s*[-–—]\s*(\d+)\b/i,
     COMPACTION_TITLE_RE: /^(?:Turns?\s+\d+\s*[-–—]\s*\d+|(?:Chapter|Act|Part|Arc|Book|Summary|Compacted|Earlier|Previously|Recap|Prologue|Memory)\b[\s\S]*)$/i,
