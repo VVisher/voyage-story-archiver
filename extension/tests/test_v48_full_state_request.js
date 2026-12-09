@@ -72,11 +72,25 @@ async function withPage(page, fn) {
 
 module.exports = async function runV48FullStateRequestTests(VSD) {
   const passive = { mode: VSD.MODE_PASSIVE };
+  const pollMs = VSD.FULL_STATE_POLL_MS;
+  VSD.FULL_STATE_POLL_MS = 5; // the page polls faster than a 24 MB reply arrives (here 20 ms)
+  try {
+    await runCases(VSD, passive);
+  } finally {
+    VSD.FULL_STATE_POLL_MS = pollMs;
+  }
+};
 
+async function runCases(VSD, passive) {
   const page = makePage();
   const payload = await withPage(page, () => VSD.worldState.collectStateOnly(passive));
   assert.deepStrictEqual(page.requests, ['state_editor'], 'the full state is asked for once, as the State Editor asks');
   assert(payload.pristineState, 'the Game State comes from the player\'s own tab');
   assert.deepStrictEqual(payload.pristineState, page.fullState, 'the full state is saved, not the store\'s simple copy');
   assert.strictEqual(payload.via, 'state-editor:full-state-request');
-};
+
+  // The player opened the State Editor turns ago: its snapshot still sits in the slot. Only the reply is taken.
+  const opened = makePage({ editorState: { heroesVersion: 39, gameConfig: { saveId: '1679534' }, partyId: '8WblGqoM', entities: { old: {} } } });
+  const fresh = await withPage(opened, () => VSD.worldState.collectStateOnly(passive));
+  assert.deepStrictEqual(fresh.pristineState, opened.fullState, 'an editor snapshot left from before the request is not saved as the new state');
+}
