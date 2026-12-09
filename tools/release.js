@@ -51,6 +51,15 @@ function releaseNotes(md, version) {
   return { title: lines[start].slice(3), body: lines.slice(start + 1, end).join('\n').trim() };
 }
 
+function releaseStatus(readmeMd, version) {
+  const lines = readmeMd.replace(/\r\n/g, '\n').split('\n');
+  const start = lines.findIndex((l) => l.trim() === `## Status: what is tested (v${version})`);
+  if (start < 0) throw new Error(`README has no «Status: what is tested (v${version})» section`);
+  let end = lines.findIndex((l, i) => i > start && (l.startsWith('## ') || l.trim() === '---'));
+  if (end < 0) end = lines.length;
+  return lines.slice(start + 1, end).join('\n').trim();
+}
+
 function releaseFiles(root, ref) {
   return run('git', ['-C', root, 'ls-tree', '-r', '--name-only', `${ref}:extension`])
     .split('\n').map((s) => s.trim()).filter((f) => f && !f.startsWith('tests/'));
@@ -88,10 +97,11 @@ function main(argv) {
   run('git', ['archive', '--format=zip', `--prefix=voyage-story-archiver-${tag}/`, '-o', zipPath,
     'HEAD:extension', '--', ...releaseFiles(ROOT, 'HEAD')]);
   const notes = releaseNotes(fs.readFileSync(path.join(ROOT, 'extension/CHANGELOG.md'), 'utf8'), version);
+  const status = releaseStatus(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'), version);
   const notesPath = path.join(dist, `notes-${tag}.md`);
   const install = `\n\n**Install:** download \`${zipName(version)}\` below, extract it, open \`chrome://extensions\`, ` +
     `turn on Developer mode, click **Load unpacked** and pick the extracted \`voyage-story-archiver-${tag}\` folder.`;
-  fs.writeFileSync(notesPath, notes.body + install + '\n');
+  fs.writeFileSync(notesPath, `${notes.body}\n\n### What is tested\n\n${status}${install}\n`);
   console.log(`built ${path.relative(ROOT, zipPath)} (${fs.statSync(zipPath).size} bytes) and ${path.relative(ROOT, notesPath)}`);
   if (!publish) return;
 
@@ -102,6 +112,6 @@ function main(argv) {
     '--title', `Voyage Story Archiver ${notes.title}`, '--notes-file', notesPath], { stdio: 'inherit' });
 }
 
-module.exports = { semver, readVersions, versionMismatches, releaseNotes, releaseFiles, zipName };
+module.exports = { semver, readVersions, versionMismatches, releaseNotes, releaseStatus, releaseFiles, zipName };
 
 if (require.main === module) main(process.argv.slice(2));
