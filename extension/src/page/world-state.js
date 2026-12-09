@@ -230,13 +230,14 @@
     const runtime = V.reactStateProbe.findVoyageRuntime();
     if (!runtime) return null;
     const slot = runtime.state$.gameplay.stateEditorGameState;
+    const before = slot.peek(); // an editor snapshot from earlier; every reply is a new object
     runtime.actions.requestFullGameState(V.FULL_STATE_REQUEST_REASON);
     trace.push('full state asked from this tab');
     const deadline = Date.now() + V.FULL_STATE_REQUEST_TIMEOUT_MS;
     while (Date.now() < deadline) {
       await sleep(V.FULL_STATE_POLL_MS);
       const reply = slot.peek();
-      if (reply) return { state: reply, via: 'state-editor:full-state-request', url: null };
+      if (reply && reply !== before) return { state: reply, via: 'state-editor:full-state-request', url: null };
     }
     trace.push(`full state: no reply in ${V.FULL_STATE_REQUEST_TIMEOUT_MS} ms`);
     return null;
