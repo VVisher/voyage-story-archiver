@@ -77,10 +77,9 @@
     // 2. Watch for newly played turns in Story Prose lane (never waiting on State Editor or gst-diff!)
     const st = await deps.callHook({ type: 'status' }, null, V.STATUS_TIMEOUT_MS).then((d) => d.status, () => null);
     if (!st || st.latestTurn === null || st.latestTurn === undefined) return;
-    if (V.stateSyncLane) V.stateSyncLane.notifyTurnObserved(saveId, st.latestTurn, st.lockKey, deps);
-
     // Chase the last finished turn: the input card of a reply being written already shows the next number
     const target = st.settledTurn ?? st.latestTurn;
+    if (V.stateSyncLane) V.stateSyncLane.notifyTurnObserved(saveId, target, st.lockKey, deps);
     const knownTurnFloor = Math.max(lastAutoTurnBySave[saveId] ?? -1, entry.lastTurn ?? -1);
     if (target <= knownTurnFloor) return;
 

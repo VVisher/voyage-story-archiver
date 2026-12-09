@@ -18,6 +18,19 @@
     return entry.saveGameState !== undefined ? Boolean(entry.saveGameState) : settings.includeState !== false;
   }
 
+  /** The background answers before its worker ends, so a failed worker shows only as state still short of the turn. */
+  function mayDispatchWorker(saveId, turn) {
+    const V = globalThis.VSD;
+    const prev = workerDispatchedBySave[saveId];
+    const now = Date.now();
+    if (prev && prev.turn === turn) {
+      if (prev.attempts >= V.STATE_WORKER_MAX_ATTEMPTS || now - prev.at < V.STATE_WORKER_RETRY_MS) return false;
+    }
+    const attempts = prev && prev.turn === turn ? prev.attempts + 1 : 1;
+    workerDispatchedBySave[saveId] = { turn, at: now, attempts };
+    return true;
+  }
+
   async function processQueue(saveId, lockKey, deps) {
     const V = globalThis.VSD;
     if (inFlightBySave[saveId]) return;
@@ -57,7 +70,7 @@
           });
           if (reply && reply.ok && reply.res) {
             warnedNeedGrant = false;
-            workerDispatchedBySave[saveId] = latestWanted;
+            workerDispatchedBySave[saveId] = { turn: latestWanted, at: Date.now(), attempts: V.STATE_WORKER_MAX_ATTEMPTS };
             const outcome = reply.res.stateResult && reply.res.stateResult.outcome;
             if (outcome && outcome !== 'unchanged') {
               V.toastProgress.showSaveUpdate(reply.res);
@@ -74,9 +87,8 @@
             V.toastProgress.showToast(V.i18n.t('archiveRegrantToast'), true);
             break;
           }
-        } else if (!entry.baselineRunning && !entry.baselineQueued && workerDispatchedBySave[saveId] !== latestWanted) {
-          workerDispatchedBySave[saveId] = latestWanted;
-          V.logger.log('info', 'gst-lane', `passive state unavailable @ t${latestWanted}; dispatching parallel worker for #${saveId}`);
+        } else if (!entry.baselineRunning && !entry.baselineQueued && mayDispatchWorker(saveId, latestWanted)) {
+          V.logger.log('info', 'gst-lane', `passive state unavailable @ t${latestWanted}; dispatching parallel worker for #${saveId} (attempt ${workerDispatchedBySave[saveId].attempts})`);
           await deps.sendRuntime({
             action: V.ACTION_STATE_SYNC_BG,
             url: location.href,
@@ -114,8 +126,9 @@
 
     const st = await deps.callHook({ type: 'status' }, null, V.STATUS_TIMEOUT_MS).then((d) => d.status, () => null);
     if (!st || st.latestTurn === null || st.latestTurn === undefined) return;
-    const needsSync = !entry.lastStateUuid || entry.lastStateTurn === null || st.latestTurn > entry.lastStateTurn;
-    if (needsSync) notifyTurnObserved(saveId, st.latestTurn, st.lockKey, deps);
+    const turn = st.settledTurn ?? st.latestTurn; // a reply still being written is no turn to save state for
+    const needsSync = !entry.lastStateUuid || entry.lastStateTurn === null || turn > entry.lastStateTurn;
+    if (needsSync) notifyTurnObserved(saveId, turn, st.lockKey, deps);
   }
 
   function start(deps) {
