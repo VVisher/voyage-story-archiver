@@ -166,7 +166,7 @@
     const V = globalThis.VSD;
     const SI = V && V.stateInspector;
     const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
-      ? V.worldState.discoverLiveState({ clone: false })
+      ? V.worldState.discoverLiveState()
       : null;
     if (found && found.state && SI && typeof SI.resolveCharacterNameById === 'function') {
       const resolved = SI.resolveCharacterNameById(found.state, domPlayer);
@@ -180,7 +180,7 @@
     const V = globalThis.VSD;
     const SI = V && V.stateInspector;
     const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
-      ? V.worldState.discoverLiveState({ clone: false })
+      ? V.worldState.discoverLiveState()
       : null;
     if (!found || !found.state || !SI) return [];
     const info = SI.inspectStateParty(found.state);
@@ -226,7 +226,7 @@
     const npcLower = String(npcName || '').toLowerCase();
 
     const found = V && V.worldState && typeof V.worldState.discoverLiveState === 'function'
-      ? V.worldState.discoverLiveState({ clone: false })
+      ? V.worldState.discoverLiveState()
       : null;
     if (found && found.state && SI) {
       const info = SI.inspectStateParty(found.state);

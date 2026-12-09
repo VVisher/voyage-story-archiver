@@ -42,11 +42,10 @@
   }
 
   /** Try live React Fiber memory first, then passive network captures (zero UI disruption). */
-  /** `{ clone: false }` for read-only callers (status runs every tick): the live object, no copy of a 24 MB state. */
-  function discoverLiveState(options = {}) {
+  function discoverLiveState() {
     const V = globalThis.VSD;
     if (V.reactStateProbe && typeof V.reactStateProbe.findStateInReactTree === 'function') {
-      const reactState = V.reactStateProbe.findStateInReactTree({ clone: options.clone !== false });
+      const reactState = V.reactStateProbe.findStateInReactTree();
       if (reactState) return { state: reactState, via: 'react-fiber', url: null };
     }
     return fromCaptures();

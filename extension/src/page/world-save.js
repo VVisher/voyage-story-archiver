@@ -261,7 +261,7 @@
     emit({ phase: 'waiting' });
     const ready = () => {
       if (V.worldDom.readTurns().length === 0) return false;
-      const live = V.worldState.discoverLiveState ? V.worldState.discoverLiveState({ clone: false }) : V.worldState.fromCaptures();
+      const live = V.worldState.discoverLiveState ? V.worldState.discoverLiveState() : V.worldState.fromCaptures();
       return Boolean(live) || performance.now() > V.READY_GRACE_MS;
     };
     while (!ready()) {

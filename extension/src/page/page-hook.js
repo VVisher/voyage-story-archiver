@@ -220,7 +220,7 @@
   function status() {
     const lockKey = currentLockKey();
     if (V.worldSave.isWorldSavePage()) {
-      const found = V.worldState.discoverLiveState({ clone: false });
+      const found = V.worldState.discoverLiveState();
       const partyInfo = found && V.compaction.inspectStateParty(found.state);
       const fromState = partyInfo ? Math.max(V.compaction.highestTick(partyInfo.turnData), partyInfo.ticks ?? -1) : null;
       const visible = V.worldDom.latestVisibleTurn();

@@ -54,15 +54,11 @@
           break;
         }
 
-        const readStart = Date.now();
         const hookRes = await deps.callHook({
           type: 'collectState',
           options: { mode: V.MODE_PASSIVE, lockKey }
         }).catch(() => null);
         const statePayload = hookRes && hookRes.statePayload;
-        if (statePayload && statePayload.pristineState) {
-          V.logger.log('info', 'gst-lane', `state read from this tab (${statePayload.via}) @ t${latestWanted} in ${Date.now() - readStart} ms`);
-        }
         const preferredLabel = (statePayload && statePayload.adventure && statePayload.adventure.character)
           || entry.customTitle || entry.character || entry.title;
 
