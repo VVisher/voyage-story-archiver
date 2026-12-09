@@ -66,7 +66,12 @@
       list.setAttribute('role', 'tablist');
       const entry = document.createElement('button');
       entry.textContent = 'State Editor';
-      entry.onclick = () => { list.remove(); renderEditor(); };
+      // alpha loads the editor's chunk lazily: the Creator tools tablist is up at once, the editor ~1.2 s later.
+      entry.onclick = () => {
+        list.remove();
+        app.innerHTML = '<div role="tablist" aria-label="Creator tools"><button role="tab">State</button></div><p>Loading…</p>';
+        setTimeout(renderEditor, 1200);
+      };
       list.appendChild(entry);
       dlg.appendChild(list);
     };
