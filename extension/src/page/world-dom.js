@@ -158,6 +158,12 @@
     return latest;
   }
 
+  /** The newest turn that is done: it has its "Turn N" footer and its narrative (unlike the input card of a reply). */
+  function latestSettledTurn() {
+    const settled = readTurns().filter((t) => !t.pending);
+    return settled.length ? settled[settled.length - 1].turn : null;
+  }
+
   /** Extract compacted summary/chapter cards strictly inside the story feed container (`Turns 1-256`, `Chapter I`, etc.). */
   function readCompactedSummaries() {
     const V = globalThis.VSD;
@@ -313,6 +319,7 @@
     readTurns,
     oldestVisibleTurn,
     latestVisibleTurn,
+    latestSettledTurn,
     readDomPlayerName,
     readCompactedSummaries,
     readSceneHeader,

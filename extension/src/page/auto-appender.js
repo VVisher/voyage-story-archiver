@@ -79,8 +79,10 @@
     if (!st || st.latestTurn === null || st.latestTurn === undefined) return;
     if (V.stateSyncLane) V.stateSyncLane.notifyTurnObserved(saveId, st.latestTurn, st.lockKey, deps);
 
+    // Chase the last finished turn: the input card of a reply being written already shows the next number
+    const target = st.settledTurn ?? st.latestTurn;
     const knownTurnFloor = Math.max(lastAutoTurnBySave[saveId] ?? -1, entry.lastTurn ?? -1);
-    if (st.latestTurn <= knownTurnFloor) return;
+    if (target <= knownTurnFloor) return;
 
     settling = true;
     try {
@@ -93,6 +95,7 @@
         range: null,
         options: { mode: V.MODE_PASSIVE, includeState: false, lockKey: st.lockKey }
       });
+      if (!story.turns.some((t) => t.number > knownTurnFloor)) return;
       const reply = await deps.sendRuntime({
         action: V.ACTION_ARCHIVE_SAVE,
         story,
@@ -100,7 +103,7 @@
       });
       if (reply && reply.ok && reply.res) {
         const res = reply.res;
-        lastAutoTurnBySave[saveId] = res.lastTurn ?? st.latestTurn;
+        lastAutoTurnBySave[saveId] = res.lastTurn ?? target;
         warnedNeedGrant = false;
         const hasVisibleDelta = res.addedTurns > 0 || res.diffedTurns > 0 || res.compactionEventsCount > 0;
         if (hasVisibleDelta) {

@@ -236,6 +236,7 @@
         scene: V.worldDom.readSceneHeader(),
         character: chars.length > 0 ? chars.join(', ') : null,
         latestTurn: latestTurn >= 0 ? latestTurn : null,
+        settledTurn: V.worldDom.latestSettledTurn(),
         activeConversation: V.worldConversation ? V.worldConversation.summarizeActiveConversation(activeConv) : null,
         lockKey
       };
