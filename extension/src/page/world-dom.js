@@ -34,10 +34,17 @@
     return count;
   }
 
-  function turnBlock(label) {
-    let node = label;
-    while (node.parentElement && countTurnLabels(node.parentElement) <= 1) node = node.parentElement;
-    return node;
+  /** Each label's turn block (its highest ancestor holding no other "Turn N" label): N walks up, never N feed rescans. */
+  function turnBlocksOf(labels) {
+    const under = new Map();
+    for (const label of labels) {
+      for (let node = label.parentElement; node; node = node.parentElement) under.set(node, (under.get(node) || 0) + 1);
+    }
+    return labels.map((label) => {
+      let node = label;
+      while (node.parentElement && under.get(node.parentElement) <= 1) node = node.parentElement;
+      return node;
+    });
   }
 
   function leafTurnLabels() {
@@ -62,8 +69,9 @@
     if (explicit) return explicit;
     const labels = leafTurnLabels();
     if (labels.length === 0) return null;
-    const firstBlk = turnBlock(labels[0]);
-    const lastBlk = turnBlock(labels[labels.length - 1]);
+    const blocks = turnBlocksOf(labels);
+    const firstBlk = blocks[0];
+    const lastBlk = blocks[blocks.length - 1];
     let cur = firstBlk.parentElement;
     if (labels.length > 1) {
       while (cur && !isFeedBoundary(cur)) {
@@ -80,7 +88,7 @@
 
   function firstTurnBlockNode() {
     const labels = leafTurnLabels();
-    return labels.length > 0 ? turnBlock(labels[0]) : null;
+    return labels.length > 0 ? turnBlocksOf(labels)[0] : null;
   }
 
   /** Scroll `#gameplay-story-scrollview` and any scrollable ancestor of the first turn to `scrollTop = 0`. */
@@ -108,8 +116,9 @@
       (el) => el.children.length === 0 && V.TURN_LABEL_RE.test((el.textContent || '').trim())
     );
     const byNumber = new Map();
-    for (const label of labels) {
-      const block = turnBlock(label);
+    const blocks = turnBlocksOf(labels);
+    for (const [i, label] of labels.entries()) {
+      const block = blocks[i];
       const number = Number((label.textContent || '').trim().match(V.TURN_LABEL_RE)[1]);
       const item = { turn: number, text: (block.innerText || '').trim() };
       if (isNarrativePending(block)) item.pending = true;
