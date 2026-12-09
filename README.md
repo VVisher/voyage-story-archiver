@@ -95,16 +95,19 @@ voyage-story-archiver/
 
 ---
 
-## Status: what is tested (v4.8)
+## Status: what is tested (v4.9)
 
 **Tested and working**
-- **voyage.io**, in a Chromium-based browser (Thorium), from the v4.8 release zip: the Turn pill and drawer, locking a story into Catalogue, the full prose baseline (86 turns) and new turns appended, and **Game State taken from the player's own tab** after each turn (2.5–2.7 s per read). The saved `gst-diff/` was replayed independently: undoing it from the new state gives back exactly the state Voyage's own State Editor downloads for the turn before.
+- **voyage.io**, in a Chromium-based browser (Thorium), from source at the v4.9 code: locking a story with its tab open read the whole story (turns 0–85) inside that tab in 29 s and took Game State from the same tab; no background window opened and the tab stayed connected. A new turn played in that tab right after got its reply without `F5`, was appended to the archive, and Game State was updated from the tab.
+- **voyage.io**, from the v4.8 release zip: the Turn pill and drawer, new turns appended, and Game State taken from the player's own tab after each turn (2.5–2.7 s per read). The saved `gst-diff/` was replayed independently: undoing it from the new state gives back exactly the state Voyage's own State Editor downloads for the turn before.
 - **alpha.voyage.io**, in daily play up to v4.8: story prose, healing a turn saved before its text arrived, Game State through the background window and the State Editor.
 - **Diff ledgers**, checked by an independent replay of every diff in six real archives: all `gst-diff/` files and all `turn-diff/` chains rebuild the saved files exactly, with every recorded before/after value matching.
 
 **Not tested, or known to be shaky**
 - **beta.voyage.io** has never been tried.
-- **Game State saves may be unstable.** Locking a story into Catalogue opens background windows on the same save; while they run, Voyage can stop sending replies to the tab you play in (the reply shows up after `F5`). The background window's own State Editor route timed out on voyage.io. On alpha.voyage.io, Game State from the player's tab has not yet run on a live turn.
+- **alpha.voyage.io** has not yet run v4.9's in-tab lock or Game State from the player's tab on a live turn (its game page runs the same code for both as voyage.io).
+- When the story's tab cannot do the work (closed, busy, on another story), the old background window still opens, and while it runs Voyage can stop sending replies to the tab you play in until `F5`.
+- Opening the toolbar popup while a story tab is still loading can start a second copy of the archiver in that tab; both may read the story, and a background window may open. The archive still ends up complete. `F5` on the tab clears it.
 - Re-reading a turn can replace it with a version that lacks its skill-check line (e.g. "(Conjuration Magic · Easy) Great Success …"); the old version stays in `turn-diff/`.
 - **NPC Conversations** have been captured in one real session only.
 - Chrome, Edge and Brave themselves are untested (the same Chromium extension APIs).
@@ -113,9 +116,9 @@ voyage-story-archiver/
 
 ## Versioning & Releases
 
-Current version: **4.8**
+Current version: **4.9**
 
-- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.8.0`) and on this line; `npm test` fails if any of them disagree.
+- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.9.0`) and on this line; `npm test` fails if any of them disagree.
 - Every release is a git tag `vX.Y` with a GitHub release whose notes are that version's CHANGELOG section and whose asset is `voyage-story-archiver-vX.Y.zip`: the `extension/` folder at that tag, without its tests.
 - [All releases](https://github.com/VVisher/voyage-story-archiver/releases)
 

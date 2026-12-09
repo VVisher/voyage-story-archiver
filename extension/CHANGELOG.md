@@ -3,6 +3,11 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.9 - Your tab does the work
+- Fixed: Locking a story into Catalogue no longer opens background windows on the story you are playing. Your own tab loads the older turns the way "Show Previous Turns" does, without moving your view, and Game State comes from your tab too. Before, the background windows opened a second session of the game, and Voyage stopped sending replies to your tab until you pressed F5. Re-baseline and the catch-up after Voyage compacts another 50 turns work the same way.
+- Fixed: Reading the story feed no longer freezes the page. On a long story every read took about 2 seconds, and more as the story grew; during a lock those freezes ran back to back until Voyage dropped the connection. A read of 86 turns now takes about 40 ms, which also makes everyday play on long stories smoother.
+- Changed: The background window is only the fallback now: it opens when the story's tab is closed, busy with its own save, on another story, or cannot finish the job.
+
 ## 4.8 - Polish & pinned-pill fix
 - Fixed: The on-page Turn pill no longer throws `V is not defined` when a save toast folds while its drawer is pinned open.
 - Fixed: After the extension is updated or reloaded, Voyage tabs left open no longer throw "Extension context invalidated"; the old pill quietly removes itself (press F5 on the tab to get the new one).
