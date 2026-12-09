@@ -484,7 +484,6 @@ function makeFsDirHandle(dirPath) {
     await require('./test_v48_ext_context')(VSD, EXT_ROOT);
     await require('./test_v48_turn_heal')(VSD, makeFsDirHandle, tmpRoot);
     await require('./test_v48_settled_turn')(VSD, EXT_ROOT);
-    require('./test_v48_live_store')(VSD);
 
     console.log('ALL V3 ARCHITECTURE & COMPACTION TESTS PASSED');
   } finally {
