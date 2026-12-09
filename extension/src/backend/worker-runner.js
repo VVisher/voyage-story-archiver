@@ -214,6 +214,8 @@
       if (result.error) throw new Error(result.error);
 
       const dest = options.save && options.save.destination;
+      const stTrace = result.statePayload && result.statePayload.diagnostics && result.statePayload.diagnostics.stateTrace;
+      if (Array.isArray(stTrace) && stTrace.length > 0) log('info', stTrace.join(' -> '));
       if ((!dest || dest === V.DEST_ARCHIVE) && result.statePayload) {
         const saved = await handlers.enqueueStateArchiveSave(result.statePayload, options);
         if (!silentHud || (saved.res.stateResult && saved.res.stateResult.outcome !== 'unchanged')) {

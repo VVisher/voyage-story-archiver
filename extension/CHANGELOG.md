@@ -3,6 +3,11 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.5 - Dedicated gamestate/ folder & State Editor capture fix
+- Added: Moved Game State files (`state_latest.json`, `state_meta.json`, `gst-diff/`) into `<story>/gamestate/` with automatic migration of legacy root-level state files.
+- Fixed: Removed stray conversation code inside `HTMLAnchorElement.prototype.click` in `page-hook.js`, added `dispatchEvent` download interception, and raised State Editor JSON timeout to 20s.
+- Fixed: Dismiss Voyage's startup "Here's what happened so far" recap dialog cleanly before opening Settings -> Creator Tools -> State Editor, and log full `stateTrace` steps to the Log tab.
+
 ## 4.4 - In-page pill drawer UI
 - Added: Clicking the draggable on-page Turn pill unfolds the full 4-tab Archiver UI inside a viewport-smart iframe drawer (closes on Escape, outside click, or re-clicking the pill).
 - Fixed: Harvest visible turns on every wind-back step before Voyage's final compaction click prunes them, rescuing extra turns below the compaction ceiling.

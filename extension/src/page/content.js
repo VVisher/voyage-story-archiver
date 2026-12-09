@@ -244,6 +244,12 @@
 
     try {
       const { statePayload } = await callHook({ type: 'collectState', options }, onProgress);
+      const trace = statePayload && statePayload.diagnostics && statePayload.diagnostics.stateTrace;
+      if (Array.isArray(trace) && trace.length > 0) V.logger.log('info', 'state-lane', trace.join(' -> '));
+      const warns = statePayload && statePayload.diagnostics && statePayload.diagnostics.warnings;
+      if (Array.isArray(warns) && warns.length > 0 && !(statePayload && statePayload.pristineState)) {
+        V.logger.log('warn', 'state-lane', warns.join(' | '));
+      }
       if (isAuto && (!statePayload || !statePayload.pristineState)) {
         await sendRuntime({ action: V.ACTION_STATE_SYNC_BG, url: location.href, options: { ...options, mode: V.MODE_WINDOW, pageUuid: null } });
         return;

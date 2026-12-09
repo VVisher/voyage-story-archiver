@@ -1,5 +1,5 @@
 // Dedicated parallel GameState Archive Store:
-// Writes 1:1 `state_latest.json`, `state_meta.json`, and reversible `gst-diff/` patches independently of story prose writes.
+// Writes 1:1 `gamestate/state_latest.json`, `gamestate/state_meta.json`, and reversible `gamestate/gst-diff/` patches independently of story prose writes.
 (() => {
   'use strict';
 
@@ -11,17 +11,48 @@
     return fallbackTurn ?? 0;
   }
 
+  /** Move pre-v4.5 root-level `state_latest.json`, `state_meta.json` and `gst-diff/` into `gamestate/` (idempotent, never overwrites newer files). */
+  async function migrateLegacyStateFiles(storyDir, stateDir) {
+    const V = globalThis.VSD;
+    const A = V.archiveStore;
+    const canRemove = typeof storyDir.removeEntry === 'function';
+    for (const name of [V.STATE_LATEST_FILENAME, V.STATE_META_FILENAME]) {
+      const legacy = await A.readTextFile(storyDir, name);
+      if (legacy === null || legacy === undefined) continue;
+      if ((await A.readTextFile(stateDir, name)) === null) {
+        const rewritten = name === V.STATE_META_FILENAME
+          ? legacy.split(`"${V.GST_DIFF_DIRNAME}/`).join(`"${V.GAMESTATE_DIRNAME}/${V.GST_DIFF_DIRNAME}/`)
+          : legacy;
+        await A.writeTextFile(stateDir, name, rewritten);
+      }
+      if (canRemove) await storyDir.removeEntry(name).catch(() => {});
+    }
+    let legacyDiffDir = null;
+    try { legacyDiffDir = await storyDir.getDirectoryHandle(V.GST_DIFF_DIRNAME, { create: false }); } catch (_) { return; }
+    if (typeof legacyDiffDir.entries !== 'function') return;
+    const newDiffDir = await stateDir.getDirectoryHandle(V.GST_DIFF_DIRNAME, { create: true });
+    for await (const [fileName, entry] of legacyDiffDir.entries()) {
+      if (entry.kind !== 'file') continue;
+      const text = await A.readTextFile(legacyDiffDir, fileName);
+      if (text !== null && (await A.readTextFile(newDiffDir, fileName)) === null) await A.writeTextFile(newDiffDir, fileName, text);
+    }
+    if (canRemove) await storyDir.removeEntry(V.GST_DIFF_DIRNAME, { recursive: true }).catch(() => {});
+  }
+
   async function writeStateAndDiff(storyDir, saveId, pristineState, fallbackTurn, nowIso) {
     const V = globalThis.VSD;
     const A = V.archiveStore;
     const D = V.stateDiff;
-    const prevState = await A.readJsonFile(storyDir, 'state_latest.json');
-    const prevMeta = (await A.readJsonFile(storyDir, 'state_meta.json')) || {};
+    const stateDir = await storyDir.getDirectoryHandle(V.GAMESTATE_DIRNAME, { create: true });
+    await migrateLegacyStateFiles(storyDir, stateDir);
+    const diffRel = (name) => `${V.GAMESTATE_DIRNAME}/${V.GST_DIFF_DIRNAME}/${name}`;
+    const prevState = await A.readJsonFile(stateDir, V.STATE_LATEST_FILENAME);
+    const prevMeta = (await A.readJsonFile(stateDir, V.STATE_META_FILENAME)) || {};
     const toTurn = inferStateTurn(pristineState, fallbackTurn);
 
     if (!prevState) {
       const stateUuid = D.makeUuid();
-      await A.writeTextFile(storyDir, 'state_latest.json', JSON.stringify(pristineState, null, 2) + '\n');
+      await A.writeTextFile(stateDir, V.STATE_LATEST_FILENAME, JSON.stringify(pristineState, null, 2) + '\n');
       const meta = {
         schemaVersion: V.SCHEMA_VERSION,
         saveId,
@@ -31,7 +62,7 @@
         diffCount: 0,
         history: [{ stateUuid, turn: toTurn, savedAt: nowIso, kind: 'initial' }]
       };
-      await A.writeTextFile(storyDir, 'state_meta.json', JSON.stringify(meta, null, 2) + '\n');
+      await A.writeTextFile(stateDir, V.STATE_META_FILENAME, JSON.stringify(meta, null, 2) + '\n');
       return { outcome: 'initial', stateUuid, turn: toTurn, diffFile: null, changeCount: 0, diffCount: 0 };
     }
 
@@ -59,10 +90,10 @@
       };
     }
 
-    const diffDir = await storyDir.getDirectoryHandle('gst-diff', { create: true });
+    const diffDir = await stateDir.getDirectoryHandle(V.GST_DIFF_DIRNAME, { create: true });
     const diffFilename = `diff_t${A.padTurn(fromTurn)}_to_t${A.padTurn(toTurn)}_${diffUuid.slice(0, V.SHORT_UUID_CHARS)}.json`;
     await A.writeTextFile(diffDir, diffFilename, JSON.stringify(diff, null, 2) + '\n');
-    await A.writeTextFile(storyDir, 'state_latest.json', JSON.stringify(pristineState, null, 2) + '\n');
+    await A.writeTextFile(stateDir, V.STATE_LATEST_FILENAME, JSON.stringify(pristineState, null, 2) + '\n');
 
     const history = Array.isArray(prevMeta.history) ? prevMeta.history.slice(-(V.MAX_STATE_HISTORY_COUNT - 1)) : [];
     history.push({
@@ -70,7 +101,7 @@
       fromStateUuid,
       fromTurn,
       turn: toTurn,
-      diffFile: `gst-diff/${diffFilename}`,
+      diffFile: diffRel(diffFilename),
       changeCount: diff.changeCount,
       savedAt: nowIso
     });
@@ -82,22 +113,22 @@
       previousStateUuid: fromStateUuid,
       turn: toTurn,
       updatedAt: nowIso,
-      lastDiffFile: `gst-diff/${diffFilename}`,
+      lastDiffFile: diffRel(diffFilename),
       diffCount: nextDiffCount,
       history
     };
-    await A.writeTextFile(storyDir, 'state_meta.json', JSON.stringify(meta, null, 2) + '\n');
+    await A.writeTextFile(stateDir, V.STATE_META_FILENAME, JSON.stringify(meta, null, 2) + '\n');
     return {
       outcome: 'diffed',
       stateUuid: newStateUuid,
       turn: toTurn,
-      diffFile: `gst-diff/${diffFilename}`,
+      diffFile: diffRel(diffFilename),
       changeCount: diff.changeCount,
       diffCount: nextDiffCount
     };
   }
 
-  /** Write ONLY `state_latest.json`, `state_meta.json`, and `gst-diff/` without touching `turns.jsonl` or prose files. */
+  /** Write ONLY `gamestate/` (`state_latest.json`, `state_meta.json`, `gst-diff/`) without touching `turns.jsonl` or prose files. */
   async function writeStateOnlyArchive(rootHandle, statePayload, options = {}) {
     if (!statePayload || !statePayload.pristineState) {
       throw new Error('No pristine game state captured to save.');
@@ -118,5 +149,5 @@
   }
 
   globalThis.VSD = globalThis.VSD || {};
-  globalThis.VSD.stateArchiveStore = { inferStateTurn, writeStateAndDiff, writeStateOnlyArchive };
+  globalThis.VSD.stateArchiveStore = { inferStateTurn, writeStateAndDiff, writeStateOnlyArchive, migrateLegacyStateFiles };
 })();

@@ -130,6 +130,27 @@
     }
   }
 
+  function isSettingsDialogOpen() {
+    const U = globalThis.VSD.UI_SELECTORS;
+    for (const dlg of document.querySelectorAll(U.SETTINGS_DIALOG)) {
+      if (dlg.querySelector(U.CREATOR_TOOLS_TAB) || U.CREATOR_TOOLS_RE.test(dlg.textContent || '')) return true;
+    }
+    return false;
+  }
+
+  async function dismissBlockingDialogs(trace) {
+    const V = globalThis.VSD;
+    const U = V.UI_SELECTORS;
+    const findBtn = V.reactStateProbe.findInnermostButton;
+    if (isSettingsDialogOpen() || !document.querySelector(U.SETTINGS_DIALOG)) return;
+    const closeModal = document.querySelector(U.CLOSE_MODAL_BUTTON) || findBtn(/^Close modal$/i);
+    if (closeModal) {
+      trace.push('state-editor: dismissing startup recap dialog');
+      closeModal.click();
+      await sleep(V.UI_STEP_PAUSE_MS);
+    }
+  }
+
   async function fromStateEditor(trace = []) {
     const V = globalThis.VSD;
     const U = V.UI_SELECTORS;
@@ -142,7 +163,8 @@
 
     try {
       if (!toolsOpen()) {
-        if (!document.querySelector(U.SETTINGS_DIALOG)) {
+        await dismissBlockingDialogs(trace);
+        if (!isSettingsDialogOpen()) {
           trace.push('state-editor: opening Settings');
           await clickStep(() => document.querySelector(U.SETTINGS_BUTTON) || findBtn(U.SETTINGS_BTN_RE), 'Settings button');
           openedByUs.settings = true;

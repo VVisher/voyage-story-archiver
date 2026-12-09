@@ -243,6 +243,7 @@ function makeFsDirHandle(dirPath) {
       }
       return makeFsDirHandle(sub);
     },
+    async removeEntry(name) { fs.rmSync(path.join(dirPath, name), { recursive: true, force: true }); },
     async getFileHandle(name, opts = {}) {
       const fp = path.join(dirPath, name);
       if (!fs.existsSync(fp)) {
@@ -366,7 +367,7 @@ function makeFsDirHandle(dirPath) {
     assert.strictEqual(r2.diffedTurns, 0);
     assert.strictEqual(r2.compactedCount, 4, 'compacted summaries preserved across appends');
     assert.strictEqual(r2.stateResult.outcome, 'diffed');
-    assert(r2.stateResult.diffFile.startsWith('gst-diff/diff_t0909_to_t0910_'));
+    assert(r2.stateResult.diffFile.startsWith('gamestate/gst-diff/diff_t0909_to_t0910_'));
 
     // Prove byte-for-byte preservation of prior bytes in BOTH turns.jsonl AND user-edited story.md!
     const jsonlBytesAfterAppend = fs.readFileSync(jsonlPath);
@@ -379,7 +380,7 @@ function makeFsDirHandle(dirPath) {
       'story.md existing bytes (including user edits with multi-byte UTF-8) must never be overwritten');
     assert(mdBytesAfterAppend.toString('utf8').includes('## Turn 910') && mdBytesAfterAppend.toString('utf8').includes('User custom annotation!'));
 
-    const latestState = JSON.parse(fs.readFileSync(path.join(tmpRoot, '109594_Baier', 'state_latest.json'), 'utf8'));
+    const latestState = JSON.parse(fs.readFileSync(path.join(tmpRoot, '109594_Baier', 'gamestate', 'state_latest.json'), 'utf8'));
     assert.deepStrictEqual(latestState, nextEcsState, 'state_latest.json is 1:1 pristine ECS state @910');
     const diffDoc = JSON.parse(fs.readFileSync(path.join(tmpRoot, '109594_Baier', r2.stateResult.diffFile), 'utf8'));
     assert.deepStrictEqual(VSD.stateDiff.applyStateDiff(latestState, diffDoc, 'backward'), ecsBaierState, 'backward diff reconstructs exact ECS state @909');
@@ -474,6 +475,7 @@ function makeFsDirHandle(dirPath) {
     await require('./test_v41_hygiene')(VSD, makeFsDirHandle);
     await require('./test_v42_conversations')(VSD, makeFsDirHandle, tmpRoot);
     require('./test_v43_changelog')(VSD, EXT_ROOT);
+    await require('./test_v45_gamestate')(VSD, makeFsDirHandle, tmpRoot);
 
     console.log('ALL V3 ARCHITECTURE & COMPACTION TESTS PASSED');
   } finally {

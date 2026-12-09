@@ -38,41 +38,34 @@
     return /;base64/i.test(meta) ? atob(payload) : decodeURIComponent(payload);
   }
 
+  const originalAnchorDispatch = HTMLAnchorElement.prototype.dispatchEvent;
+  const interceptAnchorDownload = (anchor) => {
+    if (!activeDownloadCapture || !anchor) return false;
+    const href = String(anchor.href || '');
+    if (!anchor.hasAttribute('download') && !href.startsWith('blob:') && !href.startsWith('data:')) return false;
+    if (href.startsWith('data:')) {
+      try {
+        const decoded = decodeDataUri(href);
+        if (decoded) activeDownloadCapture.resolveText(decoded);
+      } catch (_) { /* ignore malformed data URI */ }
+    }
+    return true;
+  };
   let activeDownloadCapture = null;
   URL.createObjectURL = function vsdCreateObjectURL(obj) {
-    if (activeDownloadCapture && typeof Blob !== 'undefined' && obj instanceof Blob) {
-      obj.text().then((txt) => activeDownloadCapture && activeDownloadCapture.resolveText(txt)).catch(() => {});
+    const cap = activeDownloadCapture;
+    if (cap && typeof Blob !== 'undefined' && obj instanceof Blob) {
+      obj.text().then((txt) => cap && cap.resolveText(txt)).catch(() => {});
     }
     return originalCreateObjectURL(obj);
   };
   HTMLAnchorElement.prototype.click = function vsdAnchorClick(...args) {
-    if (activeDownloadCapture && (this.hasAttribute('download') || String(this.href || '').startsWith('blob:') || String(this.href || '').startsWith('data:'))) {
-      const href = String(this.href || '');
-      if (href.startsWith('data:')) {
-        try {
-          const decoded = decodeDataUri(href);
-          if (decoded) activeDownloadCapture.resolveText(decoded);
-        } catch (_) { /* ignore malformed data URI */ }
-      }
-      return;
-    }
-    if (type === V.ACTION_COLLECT_CONV || type === V.ACTION_COLLECT_CONV_SUMMARY) {
-      try {
-        const opts = options || {};
-        if (opts.lockKey && opts.lockKey !== currentLockKey()) throw new Error(V.i18n.t('pageChanged'));
-        if (opts.pageUuid && opts.pageUuid !== PAGE_UUID) throw new Error(V.i18n.t('pageChanged'));
-        const WC = V.worldConversation;
-        if (type === V.ACTION_COLLECT_CONV) {
-          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, conversation: WC ? WC.readActiveConversation() : null, memoryKeys: WC ? WC.snapshotMemoryKeys() : [] }, '*');
-        } else {
-          window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, summary: WC ? WC.collectConversationSummary(opts) : null }, '*');
-        }
-      } catch (error) {
-        window.postMessage({ source: V.MSG_SOURCE_RESPONSE, requestId, error: String(error.message || error) }, '*');
-      }
-      return;
-    }
+    if (interceptAnchorDownload(this)) return;
     return originalAnchorClick.apply(this, args);
+  };
+  HTMLAnchorElement.prototype.dispatchEvent = function vsdAnchorDispatch(ev, ...args) {
+    if (ev && ev.type === 'click' && interceptAnchorDownload(this)) return false;
+    return originalAnchorDispatch.call(this, ev, ...args);
   };
   if (originalSaveFilePicker) {
     window.showSaveFilePicker = async function vsdShowSaveFilePicker(...args) {

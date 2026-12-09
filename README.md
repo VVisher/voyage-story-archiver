@@ -61,7 +61,7 @@ Three independent parallel write lanes ensure rapid turns or clicking **Continue
 | Lane | On-Disk Output | Purpose |
 |---|---|---|
 | **Story Prose** | `turns.jsonl`, `story.md`, `story.txt`, `compacted_summaries.md`, `turn-diff/`, `compaction-diff/` | Untouched 1:1 per-turn payloads, clean Markdown with `<!-- vsd:player / response / updates -->` seams, and per-beat wind-back harvesting past compaction traps |
-| **Game State** | `state_latest.json`, `state_meta.json`, `gst-diff/` | 1:1 pristine game state snapshots with forward/backward diffs |
+| **Game State** | `gamestate/state_latest.json`, `gamestate/state_meta.json`, `gamestate/gst-diff/` | 1:1 pristine game state snapshots with forward/backward diffs |
 | **NPC Conversations** | `conversations/conv_tXXXX_<Npc>_<key>.jsonl` + `.md`, `conv-diff/` | Live-streamed NPC chat transcripts + end-of-conversation summaries captured before Voyage condenses and discards the modal |
 
 Plus:
@@ -103,11 +103,10 @@ Each tracked story is stored cleanly under `<ArchiveRoot>/<saveId>_<Character>/`
 ├── story.json               # Metadata, compaction ledger, and RAG memories
 ├── story.md / story.txt     # Clean prose with viewer seams
 ├── compacted_summaries.md   # Flat prose of Voyage summary blocks + revisions
-├── state_latest.json        # Latest 1:1 pristine gameState
-├── state_meta.json          # State UUIDs and diff chain
+├── state_latest.json        # (Legacy migrated automatically into gamestate/)
+├── gamestate/               # 1:1 pristine state_latest.json, state_meta.json & gst-diff/
 ├── turn-diff/               # Reversible turn mutation/upgrade patches
 ├── compaction-diff/         # Compaction-wall rollup & shift records
-├── gst-diff/                # Reversible gameState diffs
 ├── conversations/           # Live NPC chat transcripts + summaries + conv-diff/
 └── manual/                  # Standalone custom turn-range exports
 ```

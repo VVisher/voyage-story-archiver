@@ -4,7 +4,7 @@
   'use strict';
 
   const CONFIG = {
-    VERSION: '4.4',
+    VERSION: '4.5',
     SCHEMA_VERSION: 2,
     DEFAULT_LOCALE: 'en',
     UI_THEME_VOYAGE: 'voyage',
@@ -93,6 +93,10 @@
     TURNS_JSONL_FILENAME: 'turns.jsonl',
     TURNS_META_FILENAME: 'turns_meta.json',
     TURN_DIFF_DIRNAME: 'turn-diff',
+    GAMESTATE_DIRNAME: 'gamestate',
+    GST_DIFF_DIRNAME: 'gst-diff',
+    STATE_LATEST_FILENAME: 'state_latest.json',
+    STATE_META_FILENAME: 'state_meta.json',
     CONVERSATIONS_DIRNAME: 'conversations',
     CONV_DIFF_DIRNAME: 'conv-diff',
     MANUAL_DIRNAME: 'manual',
@@ -133,7 +137,7 @@
     READY_GRACE_MS: 4000,
     UI_WAIT_TIMEOUT_MS: 10000,
     MONACO_FAST_PROBE_MS: 1500,
-    STATE_BLOB_TIMEOUT_MS: 8000,
+    STATE_BLOB_TIMEOUT_MS: 20000,
     UI_POLL_MS: 100,
     UI_STEP_PAUSE_MS: 300,
     WORKER_RAF_FALLBACK_MS: 16,

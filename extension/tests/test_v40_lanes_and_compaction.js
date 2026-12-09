@@ -175,7 +175,7 @@ module.exports = async function runV40LanesAndCompactionTests(VSD, makeFsDirHand
     assert.strictEqual(finalEntry.stateDiffCount, 1);
     assert.strictEqual(finalEntry.saveGameState, false, 'Per-tracker GST toggle persisted cleanly');
 
-    const latestDiskState = JSON.parse(fs.readFileSync(path.join(pollutedDir, 'state_latest.json'), 'utf8'));
+    const latestDiskState = JSON.parse(fs.readFileSync(path.join(pollutedDir, 'gamestate', 'state_latest.json'), 'utf8'));
     assert.deepStrictEqual(latestDiskState, st62, 'state_latest.json holds exact 1:1 GameState');
     const gstDiff = JSON.parse(fs.readFileSync(path.join(pollutedDir, gst2.stateResult.diffFile), 'utf8'));
     assert.deepStrictEqual(VSD.stateDiff.applyStateDiff(latestDiskState, gstDiff, 'backward'), liveEcs61);
