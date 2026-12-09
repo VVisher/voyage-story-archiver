@@ -20,7 +20,8 @@
     'children', 'ownerDocument', 'parentNode', 'prev', 'return', 'sibling', 'child', 'alternate'
   ]);
 
-  function scanPlainObject(obj, visited, budget, depth) {
+  /** The first object under `obj` that `match` accepts (default: a Voyage game state), within the scan budget. */
+  function scanPlainObject(obj, visited, budget, depth, match = globalThis.VSD.compaction.looksLikeGameState) {
     const V = globalThis.VSD;
     if (depth > V.MAX_PLAIN_OBJ_SCAN_DEPTH || budget.count >= V.MAX_FIBER_VISITED_COUNT) return null;
     if (isSkippableObject(obj) || visited.has(obj)) return null;
@@ -30,14 +31,14 @@
     if (obj instanceof Map) {
       for (const entryVal of obj.values()) {
         if (entryVal && typeof entryVal === 'object') {
-          const mapHit = scanPlainObject(entryVal, visited, budget, depth + 1);
+          const mapHit = scanPlainObject(entryVal, visited, budget, depth + 1, match);
           if (mapHit) return mapHit;
         }
       }
       return null;
     }
 
-    if (!Array.isArray(obj) && V.compaction.looksLikeGameState(obj)) {
+    if (!Array.isArray(obj) && match(obj)) {
       return obj;
     }
 
@@ -46,7 +47,7 @@
       try {
         const snapshot = obj.getState();
         if (snapshot && typeof snapshot === 'object') {
-          const storeHit = scanPlainObject(snapshot, visited, budget, depth + 1);
+          const storeHit = scanPlainObject(snapshot, visited, budget, depth + 1, match);
           if (storeHit) return storeHit;
         }
       } catch (_) { /* ignore store getter failures */ }
@@ -70,7 +71,7 @@
         continue;
       }
       if (child && typeof child === 'object') {
-        const hit = scanPlainObject(child, visited, budget, depth + 1);
+        const hit = scanPlainObject(child, visited, budget, depth + 1, match);
         if (hit) return hit;
       }
     }
@@ -107,8 +108,8 @@
     return [...roots];
   }
 
-  /** Walk mounted React Fiber nodes & hooks to locate the live in-memory Voyage game state. */
-  function findStateInReactTree() {
+  /** Walk mounted React Fiber nodes & hooks; the first object `match` accepts, as it is (no copy). */
+  function walkReactTree(match) {
     const V = globalThis.VSD;
     const roots = findFiberRoots();
     if (roots.length === 0) return null;
@@ -127,18 +128,18 @@
       if (fiber.child) stack.push(fiber.child);
 
       if (fiber.stateNode && typeof fiber.stateNode === 'object' && !(typeof Node !== 'undefined' && fiber.stateNode instanceof Node)) {
-        const hitNode = scanPlainObject(fiber.stateNode, visited, budget, 0);
-        if (hitNode) return cloneValidState(hitNode);
+        const hitNode = scanPlainObject(fiber.stateNode, visited, budget, 0, match);
+        if (hitNode) return hitNode;
       }
 
       if (fiber.memoizedProps && typeof fiber.memoizedProps === 'object') {
-        const hitProps = scanPlainObject(fiber.memoizedProps, visited, budget, 0);
-        if (hitProps) return cloneValidState(hitProps);
+        const hitProps = scanPlainObject(fiber.memoizedProps, visited, budget, 0, match);
+        if (hitProps) return hitProps;
       }
 
       if (fiber.type && fiber.type._context && fiber.type._context._currentValue) {
-        const hitProvider = scanPlainObject(fiber.type._context._currentValue, visited, budget, 0);
-        if (hitProvider) return cloneValidState(hitProvider);
+        const hitProvider = scanPlainObject(fiber.type._context._currentValue, visited, budget, 0, match);
+        if (hitProvider) return hitProvider;
       }
 
       let ctxItem = fiber.dependencies && fiber.dependencies.firstContext;
@@ -146,8 +147,8 @@
       while (ctxItem && ctxSteps < V.MAX_HOOK_CHAIN_STEPS_COUNT) {
         ctxSteps += 1;
         if (ctxItem.memoizedValue && typeof ctxItem.memoizedValue === 'object') {
-          const hitCtx = scanPlainObject(ctxItem.memoizedValue, visited, budget, 0);
-          if (hitCtx) return cloneValidState(hitCtx);
+          const hitCtx = scanPlainObject(ctxItem.memoizedValue, visited, budget, 0, match);
+          if (hitCtx) return hitCtx;
         }
         ctxItem = ctxItem.next;
       }
@@ -156,16 +157,37 @@
       let hookSteps = 0;
       while (hook && typeof hook === 'object' && hookSteps < V.MAX_HOOK_CHAIN_STEPS_COUNT) {
         hookSteps += 1;
-        const hitState = scanPlainObject(hook.memoizedState ?? hook, visited, budget, 0);
-        if (hitState) return cloneValidState(hitState);
+        const hitState = scanPlainObject(hook.memoizedState ?? hook, visited, budget, 0, match);
+        if (hitState) return hitState;
         if (hook.queue && hook.queue.lastRenderedState) {
-          const hitQueue = scanPlainObject(hook.queue.lastRenderedState, visited, budget, 0);
-          if (hitQueue) return cloneValidState(hitQueue);
+          const hitQueue = scanPlainObject(hook.queue.lastRenderedState, visited, budget, 0, match);
+          if (hitQueue) return hitQueue;
         }
         hook = hook.next;
       }
     }
     return null;
+  }
+
+  /** Walk mounted React Fiber nodes & hooks to locate the live in-memory Voyage game state (a copy). */
+  function findStateInReactTree() {
+    const hit = walkReactTree(globalThis.VSD.compaction.looksLikeGameState);
+    return hit ? cloneValidState(hit) : null;
+  }
+
+  /** alpha / voyage.io: the value of VoyageRuntimeProvider (what useVoyageRuntime() returns), a legend-state store
+   *  `state$` beside the `actions` the game page calls, requestFullGameState among them. */
+  function isVoyageRuntime(val) {
+    try {
+      return Boolean(val.state$ && typeof val.state$.peek === 'function'
+        && val.actions && typeof val.actions.requestFullGameState === 'function');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function findVoyageRuntime() {
+    return walkReactTree(isVoyageRuntime);
   }
 
   function cloneValidState(rawState) {
@@ -198,6 +220,7 @@
   globalThis.VSD = globalThis.VSD || {};
   globalThis.VSD.reactStateProbe = {
     findStateInReactTree,
+    findVoyageRuntime,
     cleanElementLabel,
     findInnermostButton
   };

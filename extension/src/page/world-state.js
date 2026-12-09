@@ -222,6 +222,26 @@
     }
   }
 
+  /** alpha / voyage.io: the store's gameplay.gameState is the server's "simple" copy, thousands of entities left out.
+   *  The full state comes on request, the State Editor's own way: the runtime asks with reason "state_editor" and the
+   *  reply lands in gameplay.stateEditorGameState. Same tab, no UI, no second session of the room. */
+  async function fromFullStateRequest(trace = []) {
+    const V = globalThis.VSD;
+    const runtime = V.reactStateProbe.findVoyageRuntime();
+    if (!runtime) return null;
+    const slot = runtime.state$.gameplay.stateEditorGameState;
+    runtime.actions.requestFullGameState(V.FULL_STATE_REQUEST_REASON);
+    trace.push('full state asked from this tab');
+    const deadline = Date.now() + V.FULL_STATE_REQUEST_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      await sleep(V.FULL_STATE_POLL_MS);
+      const reply = slot.peek();
+      if (reply) return { state: reply, via: 'state-editor:full-state-request', url: null };
+    }
+    trace.push(`full state: no reply in ${V.FULL_STATE_REQUEST_TIMEOUT_MS} ms`);
+    return null;
+  }
+
   /** Dedicated fast Game State collector for the parallel GameState lane (skips prose DOM scraping/windback). */
   async function collectStateOnly(options = {}) {
     const V = globalThis.VSD;
@@ -231,7 +251,11 @@
     if (!passive) await V.worldSave.waitUntilReady(diagnostics);
 
     const latestVisible = V.worldDom.latestVisibleTurn();
-    const found = await V.worldSave.obtainState(latestVisible, diagnostics, passive, !passive);
+    let found = await V.worldSave.obtainState(latestVisible, diagnostics, passive, !passive);
+    if (!found && passive) {
+      const asked = await fromFullStateRequest(diagnostics.stateTrace);
+      found = asked && V.worldSave.acceptFresh(asked, latestVisible, diagnostics, asked.via);
+    }
     const params = new URLSearchParams(location.search);
     const saveId = params.get('saveId');
     const title = (document.title && document.title !== 'Voyage' ? document.title : V.worldDom.readSceneHeader()) || t('mdDefaultTitle');
@@ -260,6 +284,7 @@
     discoverLiveState,
     sleep,
     fromStateEditor,
+    fromFullStateRequest,
     collectStateOnly
   };
 })();
