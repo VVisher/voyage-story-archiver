@@ -216,19 +216,52 @@
       }
     });
   }
-  /** A sidebar opening moves the story column without resizing the window: a pill kept in the column follows it. */
+  /**
+   * A sidebar slides the story column without resizing the window: a pill kept in the column moves with it frame by
+   * frame while it moves, and stops reading the column once it has stood still for HUD_COLUMN_SETTLE_MS. A click or a
+   * layout transition starting wakes the follower before the column moves; the slow check catches any other mover.
+   */
   function watchColumn() {
     const V = globalThis.VSD;
-    let last = '';
-    const timer = setInterval(() => {
-      if (posState.isDragging || !posState.savedPos || !Number.isFinite(posState.savedPos.colShare)) return;
+    const followsColumn = () => !posState.isDragging && posState.savedPos && Number.isFinite(posState.savedPos.colShare);
+    const columnKey = () => {
       const col = storyColumnRect();
-      const key = col ? `${Math.round(col.left)}:${Math.round(col.width)}` : '';
-      if (key === last) return;
-      last = key;
-      applySavedPosition();
+      return col ? `${Math.round(col.left)}:${Math.round(col.width)}` : '';
+    };
+    let last = '';
+    let frame = null;
+    let stillSince = 0;
+    const step = (now) => {
+      frame = null;
+      if (!followsColumn()) return;
+      const key = columnKey();
+      if (key !== last) {
+        last = key;
+        stillSince = now;
+        applySavedPosition();
+      }
+      if (now - stillSince < V.HUD_COLUMN_SETTLE_MS) frame = window.requestAnimationFrame(step);
+    };
+    const follow = () => {
+      if (!followsColumn()) return;
+      stillSince = performance.now();
+      if (frame === null) frame = window.requestAnimationFrame(step);
+    };
+    // colour, opacity and shadow transitions (hover effects) never move the column
+    const onTransition = (e) => { if (!V.HUD_PAINT_ONLY_TRANSITION_RE.test(e.propertyName || '')) follow(); };
+    const timer = setInterval(() => {
+      if (frame === null && followsColumn() && columnKey() !== last) follow();
     }, V.HUD_COLUMN_POLL_MS);
-    if (V.ext && V.ext.onLost) V.ext.onLost(() => clearInterval(timer));
+    window.addEventListener('pointerdown', follow, true);
+    document.addEventListener('transitionrun', onTransition, true);
+    if (V.ext && V.ext.onLost) {
+      V.ext.onLost(() => {
+        clearInterval(timer);
+        window.removeEventListener('pointerdown', follow, true);
+        document.removeEventListener('transitionrun', onTransition, true);
+        if (frame !== null) window.cancelAnimationFrame(frame);
+      });
+    }
   }
 
   if (typeof window !== 'undefined' && window.addEventListener) {
