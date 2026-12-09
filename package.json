@@ -4,6 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node extension/tests/run-tests.js"
+    "test": "node extension/tests/run-tests.js && node tools/release.test.js",
+    "release": "node tools/release.js"
   }
 }
