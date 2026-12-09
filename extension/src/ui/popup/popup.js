@@ -124,7 +124,21 @@
     $('cat-archive-status').textContent = statusText;
     $('grant-archive').classList.toggle('hidden', !needsGrant);
     $('cat-grant-folder').classList.toggle('hidden', !needsGrant);
+    watchForGrant(needsGrant);
     return st;
+  }
+
+  // A grant in the picker window can write back the settings already stored, which fires no change event: while a
+  // grant is due, the folder's own permission is asked until it says granted.
+  let grantWatch = null;
+  function watchForGrant(due) {
+    if (!due || grantWatch) {
+      if (!due) { clearInterval(grantWatch); grantWatch = null; }
+      return;
+    }
+    grantWatch = setInterval(async () => {
+      if ((await V.archiveStore.getHandleStatus()).permission === 'granted') refreshArchiveStatus();
+    }, V.GRANT_RECHECK_MS);
   }
 
   async function ensureArchiveReadyOrOpenPicker(pendingJob) {

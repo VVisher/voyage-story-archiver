@@ -229,6 +229,7 @@
     HUD_COLUMN_POLL_MS: 250,
     HUD_COLUMN_SETTLE_MS: 500,
     VERSION_BADGE_ID: 'vsd-version-badge',
+    GRANT_RECHECK_MS: 1000,
     HUD_PAINT_ONLY_TRANSITION_RE: /color|opacity|shadow|outline|filter|fill|stroke|visibility/,
     HUD_DRAG_THRESHOLD_PX: 4,
     HUD_FALLBACK_VIEWPORT_W_PX: 1280,
