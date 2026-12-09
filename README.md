@@ -15,6 +15,40 @@
   <a href="https://github.com/VVisher/voyage-story-archiver/releases/latest"><b>⬇ Download the latest release</b></a>
 </p>
 
+## Features
+
+Three independent parallel write lanes ensure rapid turns or clicking **Continue** never block or wait on heavier state diffs. Works automatically while playing after locking in onto a respective game.
+
+| Lane | On-Disk Output | Purpose |
+|---|---|---|
+| **Story Prose** | `turns.jsonl`, `story.md`, `story.txt`, `compacted_summaries.md`, `turn-diff/`, `compaction-diff/` | Untouched 1:1 per-turn payloads, saves via clean Markdown with `<!-- vsd:player / response / updates -->` seams, supports turn windback and harvesting turns past compaction imperfections |
+| **Game State** | `gamestate/state_latest.json`, `gamestate/state_meta.json`, `gamestate/gst-diff/` | 1:1 pristine game state snapshots with writing the forward/backward diffs separately on turn updates |
+| **NPC Conversations** | `conversations/conv_tXXXX_<Npc>_<key>.jsonl` + `.md`, `conv-diff/` | Live-streams the chats with NPCs + saves the end-of-conversation summaries captured before Voyage condenses and stores the modal into **Game State**. |
+
+Plus:
+- **On-Page Turn Pill & Drawer UI:** A 60/120 FPS draggable smoked-glass pill (`Turn N · GST`) that unfolds the full 4-tab UI (`Quicksave | Catalogue | Log | Changes`) right inside the page.
+- **Custom Turn Range (`manual/`):** Baseline-gated `From → To` turn extractor for exporting clean standalone `.md`/`.json`/`.txt` slices (e.g. for custom re-compaction).
+- **Multi-Story Catalogue:** Per-story `Active`/`Missing`/`Paused` tracking, 3-zone compaction/live/preserved metrics, and safe archive folder migration.
+---
+
+## Installation (Chromium / Chrome / Edge / Brave)
+
+1. **Download the release:** open [Releases → latest](https://github.com/VVisher/voyage-story-archiver/releases/latest), download `voyage-story-archiver-vX.Y.zip` and extract it anywhere on disk you will keep (the browser loads the extension from that folder, so don't delete it).
+2. Open your browser's extensions page:
+   - Chrome: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Brave: `brave://extensions`
+3. Enable **Developer mode** (toggle in the top-right corner).
+4. Click **Load unpacked** and select the extracted **`voyage-story-archiver-vX.Y`** folder (the one containing `manifest.json`).
+5. Open any story on [voyage.io](https://voyage.io) (and refresh any previously open tabs with `F5`):
+   - Click the floating **`Turn N`** pill on the page (or the toolbar icon) to open the Archiver UI.
+   - Choose a local **Archive folder on disk** (or select a Downloads option) and grant write access.
+   - After a browser restart, click **Grant access** once when prompted to resume background writes.
+
+**Updating:** download the new release zip, replace the old folder's contents with the new ones (same place on disk), then press the **reload** icon on the extension's card in `chrome://extensions` and `F5` your Voyage tabs. Your archive folder and catalogue stay as they are.
+
+**From source** (developers): `git clone https://github.com/VVisher/voyage-story-archiver.git` and **Load unpacked** the `extension/` subfolder.
+
 ---
 
 ## Repository Structure
@@ -61,23 +95,6 @@ voyage-story-archiver/
 
 ---
 
-## Features
-
-Three independent parallel write lanes ensure rapid turns or clicking **Continue** never block or wait on heavier state diffs:
-
-| Lane | On-Disk Output | Purpose |
-|---|---|---|
-| **Story Prose** | `turns.jsonl`, `story.md`, `story.txt`, `compacted_summaries.md`, `turn-diff/`, `compaction-diff/` | Untouched 1:1 per-turn payloads, clean Markdown with `<!-- vsd:player / response / updates -->` seams, and per-beat wind-back harvesting past compaction traps |
-| **Game State** | `gamestate/state_latest.json`, `gamestate/state_meta.json`, `gamestate/gst-diff/` | 1:1 pristine game state snapshots with forward/backward diffs |
-| **NPC Conversations** | `conversations/conv_tXXXX_<Npc>_<key>.jsonl` + `.md`, `conv-diff/` | Live-streamed NPC chat transcripts + end-of-conversation summaries captured before Voyage condenses and discards the modal |
-
-Plus:
-- **On-Page Turn Pill & Drawer UI:** A 60/120 FPS draggable smoked-glass pill (`Turn N · GST`) that unfolds the full 4-tab UI (`Quicksave | Catalogue | Log | Changes`) right inside the page.
-- **Custom Turn Range (`manual/`):** Baseline-gated `From → To` turn extractor for exporting clean standalone `.md`/`.json`/`.txt` slices (e.g. for custom re-compaction).
-- **Multi-Story Catalogue:** Per-story `Active`/`Missing`/`Paused` tracking, 3-zone compaction/live/preserved metrics, and safe archive folder migration.
-
----
-
 ## Status: what is tested (v4.8)
 
 **Tested and working**
@@ -91,26 +108,6 @@ Plus:
 - Re-reading a turn can replace it with a version that lacks its skill-check line (e.g. "(Conjuration Magic · Easy) Great Success …"); the old version stays in `turn-diff/`.
 - **NPC Conversations** have been captured in one real session only.
 - Chrome, Edge and Brave themselves are untested (the same Chromium extension APIs).
-
----
-
-## Installation (Chromium / Chrome / Edge / Brave)
-
-1. **Download the release:** open [Releases → latest](https://github.com/VVisher/voyage-story-archiver/releases/latest), download `voyage-story-archiver-vX.Y.zip` and extract it anywhere on disk you will keep (the browser loads the extension from that folder, so don't delete it).
-2. Open your browser's extensions page:
-   - Chrome: `chrome://extensions`
-   - Edge: `edge://extensions`
-   - Brave: `brave://extensions`
-3. Enable **Developer mode** (toggle in the top-right corner).
-4. Click **Load unpacked** and select the extracted **`voyage-story-archiver-vX.Y`** folder (the one containing `manifest.json`).
-5. Open any story on [voyage.io](https://voyage.io) (and refresh any previously open tabs with `F5`):
-   - Click the floating **`Turn N`** pill on the page (or the toolbar icon) to open the Archiver UI.
-   - Choose a local **Archive folder on disk** (or select a Downloads option) and grant write access.
-   - After a browser restart, click **Grant access** once when prompted to resume background writes.
-
-**Updating:** download the new release zip, replace the old folder's contents with the new ones (same place on disk), then press the **reload** icon on the extension's card in `chrome://extensions` and `F5` your Voyage tabs. Your archive folder and catalogue stay as they are.
-
-**From source** (developers): `git clone https://github.com/VVisher/voyage-story-archiver.git` and **Load unpacked** the `extension/` subfolder.
 
 ---
 
@@ -169,4 +166,4 @@ All release notes live in [extension/CHANGELOG.md](extension/CHANGELOG.md) (rend
 
 ## License
 
-[MIT](LICENSE) © 2026 VVisher
+[MIT](LICENSE) © 2026 Blinkmorrow Entertainment, VVish
