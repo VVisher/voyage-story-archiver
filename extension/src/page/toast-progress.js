@@ -218,6 +218,7 @@
   }
 
   function scheduleFoldAfterFlash(delayMs) {
+    const V = globalThis.VSD;
     clearTimeout(state.foldTimer);
     state.foldTimer = setTimeout(() => {
       if (state.pinnedOpen && V.hudDrawer && V.hudDrawer.isOpen()) return;
