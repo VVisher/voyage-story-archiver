@@ -156,10 +156,15 @@
   async function openStateRoot(trace) {
     const V = globalThis.VSD;
     const U = V.UI_SELECTORS;
-    if (V.reactStateProbe.findInnermostButton(U.DOWNLOAD_JSON_BTN_RE)) return;
-    const nav = document.querySelector(U.STATE_LOCATION_NAV);
-    const crumbs = nav ? [...nav.querySelectorAll('button, a, [role="button"]')] : [];
-    const root = crumbs.find((el) => U.STATE_ROOT_CRUMB_RE.test((el.textContent || '').trim()));
+    const findRootCrumb = () => {
+      const nav = document.querySelector(U.STATE_LOCATION_NAV);
+      const crumbs = nav ? [...nav.querySelectorAll('button, a, [role="button"]')] : [];
+      return crumbs.find((el) => U.STATE_ROOT_CRUMB_RE.test((el.textContent || '').trim())) || null;
+    };
+    // The editor's chunk loads lazily on alpha: wait until either Download JSON or the breadcrumb is drawn.
+    const seen = await waitFor(() => V.reactStateProbe.findInnermostButton(U.DOWNLOAD_JSON_BTN_RE) || findRootCrumb(), 'State Editor view')
+      .catch(() => null);
+    const root = seen && !U.DOWNLOAD_JSON_BTN_RE.test((seen.textContent || '').trim()) ? seen : null;
     if (!root) return;
     trace.push(`state-editor: opening the state root ("${(root.textContent || '').trim()}")`);
     root.click();
