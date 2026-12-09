@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"><title>Voyage story feed stand-in: Show Previous Turns</title>
+<style>#gameplay-story-scrollview { height: 300px; overflow-y: auto; }</style>
+</head>
+<body>
+<!-- Mirrors voyage.io's story feed as a live probe of a save with turns 0-85 read it: the feed opens on the last ten
+     turns, scrolled to the bottom; "Show Previous Turns" at its top loads the ten turns before the oldest one shown
+     (runtime.actions.requestOlderTurns, a REQUEST_TURN_HISTORY round trip) and prepends them; once turn 0 is shown the
+     button is gone. Every scroll position the feed takes is kept in data-min-scroll-top, so a reader that scrolls the
+     feed shows up there. -->
+<main>
+  <div id="gameplay-story-scrollview">
+    <div id="prev-wrap"><button type="button" id="prev">Show Previous Turns</button></div>
+    <div id="turns"></div>
+  </div>
+</main>
+<script>
+  const feed = document.getElementById('gameplay-story-scrollview');
+  const list = document.getElementById('turns');
+  const button = document.getElementById('prev');
+  let oldest = 76;
+
+  function turnBlock(n) {
+    const block = document.createElement('div');
+    block.className = 'turn';
+    block.innerHTML = `<div><p>Rael: I study the moon-sigil on page ${n}.</p></div>`
+      + `<div><p>NARRATOR</p><p>Turn ${n}: the ink shifts under the lamp, and the sigil answers with a cold light.</p></div>`
+      + '<div class="voyage-gameplay-glass-turn"><div class="voyage-gameplay-glass-turn-separator">'
+      + `<button type="button" aria-expanded="false"><span>Turn ${n}</span><div><span>w_chevron_right</span></div></button>`
+      + '</div></div>';
+    return block;
+  }
+
+  for (let n = oldest; n <= 85; n++) list.appendChild(turnBlock(n));
+
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    setTimeout(() => {
+      const from = Math.max(0, oldest - 10);
+      const frag = document.createDocumentFragment();
+      for (let n = from; n < oldest; n++) frag.appendChild(turnBlock(n));
+      list.prepend(frag);
+      oldest = from;
+      button.disabled = false;
+      if (oldest === 0) document.getElementById('prev-wrap').remove();
+    }, 150);
+  });
+
+  feed.scrollTop = feed.scrollHeight;
+  document.documentElement.dataset.startScrollTop = String(feed.scrollTop);
+  document.documentElement.dataset.minScrollTop = String(feed.scrollTop);
+  feed.addEventListener('scroll', () => {
+    const min = Math.min(Number(document.documentElement.dataset.minScrollTop), feed.scrollTop);
+    document.documentElement.dataset.minScrollTop = String(min);
+  });
+</script>
+</body>
+</html>
