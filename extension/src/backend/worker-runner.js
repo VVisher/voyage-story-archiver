@@ -137,18 +137,24 @@
     }
 
     try {
-      log('info', `opening minimized prose worker for ${url}`);
-      emitPhase(originTabId, 'opening');
-      worker = await openMinimizedWorker(url);
-      workerOrigins.set(worker.tabId, originTabId);
-
-      emitPhase(originTabId, 'loadingPage');
-      await attachWorkerScripts(worker.tabId);
-
-      const result = await requestWorkerReport(worker.tabId, V.ACTION_SAVE, V.ACTION_EXPORT_READY, {
+      let result = await V.originTabRunner.run(originTabId, saveIdFromUrl(url), V.ACTION_SAVE, V.ACTION_EXPORT_READY, {
         range,
-        options: { ...options, mode: V.MODE_INTERACTIVE }
+        options: { ...options, mode: V.MODE_INTERACTIVE, inPlace: true }
       });
+      if (!result) {
+        log('info', `opening minimized prose worker for ${url}`);
+        emitPhase(originTabId, 'opening');
+        worker = await openMinimizedWorker(url);
+        workerOrigins.set(worker.tabId, originTabId);
+
+        emitPhase(originTabId, 'loadingPage');
+        await attachWorkerScripts(worker.tabId);
+
+        result = await requestWorkerReport(worker.tabId, V.ACTION_SAVE, V.ACTION_EXPORT_READY, {
+          range,
+          options: { ...options, mode: V.MODE_INTERACTIVE }
+        });
+      }
       if (result.error) throw new Error(result.error);
 
       emitPhase(originTabId, 'saving');
@@ -194,7 +200,7 @@
   }
 
   /** Parallel GameState worker: captures state_latest + gst-diff without ever blocking the prose lane. */
-  async function executeSingleStateWorker({ url, options = {}, originTabId, silentHud }, handlers) {
+  async function executeSingleStateWorker({ url, options = {}, originTabId, silentHud, preferOriginTab }, handlers) {
     const V = globalThis.VSD;
     const t = V.i18n.t;
     const log = (lvl, txt) => V.logger.log(lvl, 'gst-worker', txt);
@@ -202,15 +208,23 @@
     let worker = null;
 
     try {
-      log('info', `opening parallel GameState worker for ${url}`);
-      if (!silentHud) emitPhase(originTabId, 'state');
-      worker = await openMinimizedWorker(url);
-      if (!silentHud) workerOrigins.set(worker.tabId, originTabId);
+      // Passive in the played tab: the full-state request only, never its State Editor UI.
+      let result = preferOriginTab
+        ? await V.originTabRunner.run(originTabId, saveIdFromUrl(url), V.ACTION_SAVE_STATE, V.ACTION_STATE_READY, {
+          options: { ...options, mode: V.MODE_PASSIVE }
+        })
+        : null;
+      if (!result) {
+        log('info', `opening parallel GameState worker for ${url}`);
+        if (!silentHud) emitPhase(originTabId, 'state');
+        worker = await openMinimizedWorker(url);
+        if (!silentHud) workerOrigins.set(worker.tabId, originTabId);
 
-      await attachWorkerScripts(worker.tabId);
-      const result = await requestWorkerReport(worker.tabId, V.ACTION_SAVE_STATE, V.ACTION_STATE_READY, {
-        options: { ...options, mode: V.MODE_INTERACTIVE }
-      });
+        await attachWorkerScripts(worker.tabId);
+        result = await requestWorkerReport(worker.tabId, V.ACTION_SAVE_STATE, V.ACTION_STATE_READY, {
+          options: { ...options, mode: V.MODE_INTERACTIVE }
+        });
+      }
       if (result.error) throw new Error(result.error);
 
       const dest = options.save && options.save.destination;

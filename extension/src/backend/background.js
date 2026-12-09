@@ -19,7 +19,7 @@ importScripts(
   './archive-rehydrator.js',
   './catalogue-store.js',
   './download-writer.js',
-  './worker-runner.js'
+  './origin-tab-runner.js', './worker-runner.js'
 );
 
 (() => {
@@ -108,7 +108,7 @@ importScripts(
           url: cleanUrl,
           options: { preferredLabel: label, save: options.save },
           originTabId: item.tabId,
-          silentHud: Boolean(item.needsBaseline)
+          silentHud: Boolean(item.needsBaseline), preferOriginTab: true
         }, { enqueueStateArchiveSave, saveDownloadFile });
       }
     }
@@ -134,7 +134,7 @@ importScripts(
           url: targetUrl,
           options: { preferredLabel: label, save: options.save },
           originTabId,
-          silentHud: true
+          silentHud: true, preferOriginTab: true
         }, { enqueueStateArchiveSave, saveDownloadFile });
       }
     }
