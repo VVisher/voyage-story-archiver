@@ -43,12 +43,18 @@ async function windBack(browser, inPlace) {
     const V = window.VSD;
     let out;
     try {
+      const longTasks = [];
+      new PerformanceObserver((list) => { for (const e of list.getEntries()) longTasks.push(Math.round(e.duration)); })
+        .observe({ type: 'longtask' });
       const diagnostics = { warnings: [], stateTrace: [] };
       const story = await V.worldSave.collect(diagnostics, { mode: V.MODE_INTERACTIVE, inPlace: ${inPlace} });
       const root = document.documentElement.dataset;
+      const timed = (fn) => { const t = performance.now(); fn(); return Math.round(performance.now() - t); };
       out = {
         ok: true, collected: story.turns.map((t) => t.number), exhausted: diagnostics.windbackExhausted,
-        startScrollTop: Number(root.startScrollTop), minScrollTop: Number(root.minScrollTop), pageScrollY: window.scrollY
+        startScrollTop: Number(root.startScrollTop), minScrollTop: Number(root.minScrollTop), pageScrollY: window.scrollY,
+        readTurnsMs: timed(() => V.worldDom.readTurns()), latestVisibleMs: timed(() => V.worldDom.latestVisibleTurn()),
+        longestTaskMs: Math.max(0, ...longTasks), elements: document.querySelectorAll('body *').length
       };
     } catch (e) {
       out = { ok: false, error: e.message };
@@ -60,7 +66,8 @@ async function windBack(browser, inPlace) {
   await page.close();
   assert.strictEqual(errors.length, 0, `page errors: ${errors.join('; ')}`);
   assert(result.ok, `collect failed on the feed stand-in (inPlace=${inPlace}): ${result.error}`);
-  console.log(`[inPlace=${inPlace}] ${result.collected.length} turns, scrollTop start ${result.startScrollTop}, min ${result.minScrollTop}`);
+  console.log(`[inPlace=${inPlace}] ${result.collected.length} turns, scrollTop start ${result.startScrollTop}, min ${result.minScrollTop}; `
+    + `${result.elements} elements: readTurns ${result.readTurnsMs} ms, latestVisibleTurn ${result.latestVisibleMs} ms, longest task ${result.longestTaskMs} ms`);
   return result;
 }
 
@@ -73,6 +80,12 @@ async function windBack(browser, inPlace) {
     assert.strictEqual(inTab.exhausted, true, 'the wind-back knows it reached the start');
     assert(inTab.minScrollTop >= inTab.startScrollTop - 1, `the played tab's feed is never scrolled up (min ${inTab.minScrollTop}, start ${inTab.startScrollTop})`);
     assert.strictEqual(inTab.pageScrollY, 0, 'the page itself is not scrolled');
+    // The player's tab keeps Voyage's socket alive only while its main thread answers: seconds-long reads back to back
+    // made the socket miss its ping and drop. A whole feed of turns is read in a fraction of a second.
+    assert(inTab.elements > 17000, `the stand-in is as heavy as a real feed (${inTab.elements} elements)`);
+    assert(inTab.readTurnsMs < 300, `readTurns over 86 turns takes ${inTab.readTurnsMs} ms`);
+    assert(inTab.latestVisibleMs < 300, `latestVisibleTurn over 86 turns takes ${inTab.latestVisibleMs} ms`);
+    assert(inTab.longestTaskMs < 1000, `no task of the in-place wind-back blocks the page for a second (${inTab.longestTaskMs} ms)`);
 
     const inWorker = await windBack(browser, false);
     assert.deepStrictEqual(inWorker.collected, all, 'the worker window winds back to turn 0 as before');

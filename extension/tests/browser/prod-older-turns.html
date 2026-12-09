@@ -22,10 +22,16 @@
   const button = document.getElementById('prev');
   let oldest = 76;
 
+  // voyage.io's feed carries about 200 elements per turn (17,812 in a page holding 86 turns): reaction bars, icons,
+  // nested wrappers. The filler gives each stand-in turn the same weight, so a reader that rescans the feed per turn
+  // costs here what it costs there.
+  const FILLER = '<div class="reactions">' + Array.from({ length: 20 }, () => '<div><span><span>w_</span></span>'
+    + '<span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>').join('') + '</div>';
+
   function turnBlock(n) {
     const block = document.createElement('div');
     block.className = 'turn';
-    block.innerHTML = `<div><p>Rael: I study the moon-sigil on page ${n}.</p></div>`
+    block.innerHTML = FILLER + `<div><p>Rael: I study the moon-sigil on page ${n}.</p></div>`
       + `<div><p>NARRATOR</p><p>Turn ${n}: the ink shifts under the lamp, and the sigil answers with a cold light.</p></div>`
       + '<div class="voyage-gameplay-glass-turn"><div class="voyage-gameplay-glass-turn-separator">'
       + `<button type="button" aria-expanded="false"><span>Turn ${n}</span><div><span>w_chevron_right</span></div></button>`
