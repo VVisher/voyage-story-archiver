@@ -75,6 +75,7 @@
         "src/page/auto-appender.js",
         "src/page/state-sync-lane.js",
         "src/page/conversation-lane.js",
+        "src/page/version-badge.js",
         "src/ui/ui-theme.js",
         "src/ui/styles/theme.css",
         "src/ui/popup/popup.html",

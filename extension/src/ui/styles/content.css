@@ -197,3 +197,26 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* The loaded version and load time in the bottom-left corner after every load; gone at 25 s, clicks go through it. */
+.vsd-version-badge {
+  position: fixed;
+  left: 10px;
+  bottom: 8px;
+  z-index: 2147483646;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(15, 18, 22, 0.55);
+  color: rgba(230, 235, 240, 0.72);
+  font: 500 10.5px/1.4 Inter, system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: vsd-version-badge-fade 25s linear forwards;
+}
+
+@keyframes vsd-version-badge-fade {
+  0% { opacity: 1; }
+  84% { opacity: 1; animation-timing-function: ease-in-out; }
+  100% { opacity: 0; }
+}

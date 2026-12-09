@@ -24,7 +24,8 @@
       loadModule('src/page/toast-progress.js'),
       loadModule('src/page/auto-appender.js'),
       loadModule('src/page/state-sync-lane.js'),
-      loadModule('src/page/conversation-lane.js')
+      loadModule('src/page/conversation-lane.js'),
+      loadModule('src/page/version-badge.js')
     ]))
     .then(() => {
       globalThis.VSD.ext.watch(globalThis.VSD.EXT_ALIVE_POLL_MS);
@@ -34,6 +35,7 @@
         globalThis.VSD.autoAppender.start(laneDeps);
         globalThis.VSD.stateSyncLane.start(laneDeps);
         globalThis.VSD.conversationLane.start(laneDeps);
+        globalThis.VSD.versionBadge.show();
       }
     });
 
