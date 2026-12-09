@@ -260,7 +260,7 @@
     // 3. True EOF byte-append on `story.md` / `story.txt` (self-healing any bogus pre-v4.0 compaction header)
     const fullRenderStory = { ...manifestStory, turns: turnPlan.allCleanTurns };
     const format = options.format || V.FORMAT_BOTH;
-    const rebuildProse = Boolean(options.rebuildProse);
+    const rebuildProse = Boolean(options.rebuildProse) || turnPlan.grewTurns.length > 0;
     if (format === V.FORMAT_MD || format === V.FORMAT_BOTH) {
       const existingMd = await readTextFile(storyDir, 'story.md');
       await writeProseWithSelfHeal(storyDir, 'story.md', existingMd, true, {

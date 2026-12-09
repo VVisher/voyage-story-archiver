@@ -154,6 +154,7 @@
     const forwardTurns = [];
     const backfillTurns = [];
     const turnDiffDocs = [];
+    const grewTurns = []; // narrative only extended: the turn was read before its prose arrived, so prose may be rebuilt
 
     for (const inc of preparedIncoming) {
       const prev = activeByTurn.get(inc.number);
@@ -178,6 +179,7 @@
       if (prev.origin === 'page-dom' && inc.origin === 'page-dom') {
         const prevClean = V.formatters.cleanTurn(rawToCleanInput(inc.number, prev.origin, prev.raw, null));
         const incClean = V.formatters.cleanTurn(rawToCleanInput(inc.number, inc.origin, inc.raw, null));
+        if (incClean.narrative.length > prevClean.narrative.length && incClean.narrative.startsWith(prevClean.narrative)) grewTurns.push(inc.number);
         const sameBody = prevClean.narrative === incClean.narrative
           && JSON.stringify(prevClean.playerInput || null) === JSON.stringify(incClean.playerInput || null);
         const prevUpd = prevClean.updates || [];
@@ -259,7 +261,8 @@
       nextTurnsMeta,
       metaNeedsWrite: !existingTurnsMeta || jsonlLines.length > 0 || diffedCount > 0,
       forwardTurns,
-      backfillTurns
+      backfillTurns,
+      grewTurns
     };
   }
 
