@@ -124,3 +124,9 @@ node extension/tests/run-tests.js
 ```
 
 All release notes live in [extension/CHANGELOG.md](extension/CHANGELOG.md) (rendered directly by the popup's **Changes** tab).
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 VVisher
