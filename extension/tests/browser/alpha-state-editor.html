@@ -39,6 +39,8 @@
       dl.type = 'button';
       dl.textContent = 'Download JSON';
       dl.onclick = () => {
+        // Live alpha (09.12): another script on the page makes its own Blob URL right as the download starts.
+        URL.createObjectURL(new Blob(['/*json*/gl{"decoy":true}'], { type: 'text/plain' }));
         const a = document.createElement('a');
         a.download = 'game-state.json';
         a.href = URL.createObjectURL(new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' }));
