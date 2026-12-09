@@ -236,8 +236,13 @@
     card.className = 'cat-item'
       + (status.code === 'missing' ? ' cat-item--missing' : (liveTab && item.enabled ? ' cat-item--live' : ''));
 
-    const head = document.createElement('div');
-    head.className = 'cat-head';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'cat-head cat-head--fold';
+    head.title = t('hudFoldTooltip');
+    const chev = document.createElement('span');
+    chev.className = 'fold-chevron';
+    chev.textContent = '▾';
     const titleEl = document.createElement('span');
     titleEl.className = 'cat-title';
     titleEl.textContent = item.title || item.folderName || item.saveId;
@@ -256,9 +261,16 @@
     idEl.className = 'cat-id';
     idEl.textContent = `#${item.saveId}`;
     badges.append(statusBadge, livePill, idEl);
-    head.append(titleEl, badges);
+    head.append(chev, titleEl, badges);
 
+    const statsWrap = document.createElement('div');
+    statsWrap.className = 'cat-stats-wrap';
+    const statsBtn = document.createElement('button');
+    statsBtn.type = 'button';
+    statsBtn.className = 'cat-stats-head';
+    statsBtn.textContent = `▾ ${t('catalogueStatsToggle', item.firstTurn, item.lastTurn, item.totalTurns || 0)}`;
     const zones = buildZonesSection(item);
+    statsWrap.append(statsBtn, zones);
     const gstSubcard = buildGameStateSubcard(item, liveTab, callbacks);
     const convSubcard = buildConvSubcard(item, liveTab, callbacks);
     const { drawer: renameDrawer, focusInput } = buildRenameDrawer(item, callbacks);
@@ -266,61 +278,43 @@
 
     const actions = document.createElement('div');
     actions.className = 'cat-actions cat-actions--wrap';
+    const makeBtn = (label, onClick, cls = '') => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (cls) b.className = cls;
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    };
 
     if (status.code === 'missing' && diskInfo && diskInfo.canRecoverFromPrev) {
-      const recBtn = document.createElement('button');
-      recBtn.type = 'button';
-      recBtn.className = 'primary';
-      recBtn.textContent = t('catalogueRecoverBtn');
-      recBtn.addEventListener('click', () => callbacks.onRecover(item.saveId));
-      actions.appendChild(recBtn);
+      actions.appendChild(makeBtn(t('catalogueRecoverBtn'), () => callbacks.onRecover(item.saveId), 'primary'));
     }
+    actions.appendChild(makeBtn(item.enabled ? t('cataloguePauseBtn') : t('catalogueResumeBtn'), () => callbacks.onTogglePause(item, liveTab), !item.enabled ? 'primary' : ''));
+    if (liveTab) actions.appendChild(makeBtn(t('catalogueFocusTabBtn'), () => callbacks.onFocusTab(liveTab)));
+    else if (item.url) actions.appendChild(makeBtn(t('catalogueOpenUrlBtn'), () => chrome.tabs.create({ url: item.url })));
 
-    const pauseResumeBtn = document.createElement('button');
-    pauseResumeBtn.type = 'button';
-    if (!item.enabled) pauseResumeBtn.className = 'primary';
-    pauseResumeBtn.textContent = item.enabled ? t('cataloguePauseBtn') : t('catalogueResumeBtn');
-    pauseResumeBtn.addEventListener('click', () => callbacks.onTogglePause(item, liveTab));
-    actions.appendChild(pauseResumeBtn);
-
-    if (liveTab) {
-      const focusBtn = document.createElement('button');
-      focusBtn.type = 'button';
-      focusBtn.textContent = t('catalogueFocusTabBtn');
-      focusBtn.addEventListener('click', () => callbacks.onFocusTab(liveTab));
-      actions.appendChild(focusBtn);
-    } else if (item.url) {
-      const openBtn = document.createElement('button');
-      openBtn.type = 'button';
-      openBtn.textContent = t('catalogueOpenUrlBtn');
-      openBtn.addEventListener('click', () => chrome.tabs.create({ url: item.url }));
-      actions.appendChild(openBtn);
+    actions.append(
+      makeBtn(t('catalogueBaselineBtn'), () => callbacks.onRebaseline(item, liveTab)),
+      makeBtn(t('catalogueRenameBtn'), () => {
+        deleteDrawer.classList.add('hidden');
+        renameDrawer.classList.toggle('hidden');
+        if (!renameDrawer.classList.contains('hidden')) focusInput();
+      }),
+      makeBtn(t('catalogueDeleteBtn'), () => {
+        renameDrawer.classList.add('hidden');
+        deleteDrawer.classList.toggle('hidden');
+      })
+    );
+    const body = document.createElement('div');
+    body.className = 'cat-item__body';
+    body.append(statsWrap, gstSubcard, convSubcard, renameDrawer, deleteDrawer, actions);
+    card.append(head, body);
+    const FS = globalThis.VSD.foldState;
+    if (FS) {
+      FS.bindFold(card, head, `cat:story:${item.saveId}`, 'cat-item--collapsed');
+      FS.bindFold(statsWrap, statsBtn, `cat:zones:${item.saveId}`, 'cat-stats-wrap--collapsed');
     }
-
-    const rebaseBtn = document.createElement('button');
-    rebaseBtn.type = 'button';
-    rebaseBtn.textContent = t('catalogueBaselineBtn');
-    rebaseBtn.addEventListener('click', () => callbacks.onRebaseline(item, liveTab));
-
-    const renameBtn = document.createElement('button');
-    renameBtn.type = 'button';
-    renameBtn.textContent = t('catalogueRenameBtn');
-    renameBtn.addEventListener('click', () => {
-      deleteDrawer.classList.add('hidden');
-      renameDrawer.classList.toggle('hidden');
-      if (!renameDrawer.classList.contains('hidden')) focusInput();
-    });
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.textContent = t('catalogueDeleteBtn');
-    delBtn.addEventListener('click', () => {
-      renameDrawer.classList.add('hidden');
-      deleteDrawer.classList.toggle('hidden');
-    });
-
-    actions.append(rebaseBtn, renameBtn, delBtn);
-    card.append(head, zones, gstSubcard, convSubcard, renameDrawer, deleteDrawer, actions);
     return card;
   }
 

@@ -34,6 +34,7 @@
         action: V.ACTION_STATE_SYNC_BG,
         url: targetUrl,
         originTabId: liveTab && liveTab.tabId,
+        silentHud: false,
         options: { preferredLabel: label, save: { destination: V.DEST_ARCHIVE, folder: ctx.folder() } }
       });
     }

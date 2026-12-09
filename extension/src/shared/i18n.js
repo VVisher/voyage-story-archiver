@@ -169,6 +169,8 @@
       catalogueZonePreservedLabel: 'Full preserved',
       catalogueZonePreservedNone: 'No turns saved yet',
       catalogueZonePreservedSpan: (first, last, total, rescued) => `${first}–${last} (${total} saved${rescued > 0 ? ` · +${rescued} rescued` : ''})`,
+      catalogueStatsToggle: (first, last, total) => (total ? `Stats · ${first ?? '?'}–${last ?? '?'} (${total})` : 'Turn stats'),
+      hudFoldTooltip: 'Collapse / expand',
       catalogueStateMetaLine: (item) => (item.lastStateUuid ? `Game State: t${item.lastStateTurn ?? '?'} [${item.lastStateUuid.slice(0, 8)}]` : 'Game State: not saved yet'),
       catalogueGstLabel: 'Game State',
       catalogueGstSynced: (turn, uuid8, diffs) => `t${turn ?? '?'} [${uuid8}]${diffs > 0 ? ` · ${diffs} diff${diffs === 1 ? '' : 's'}` : ''}`,

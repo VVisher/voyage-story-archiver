@@ -3,6 +3,11 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.7 - Foldable Quicksave & Catalogue cards
+- Added: Every Quicksave card collapses cleanly to a slim header + live status badge (`vsdCollapsedCards`).
+- Added: Catalogue story cards can collapse either the entire story card or the Turn stats breakdown (`Compaction wall`, `Full currently`, `Full preserved`).
+- Fixed: Manual `Sync GST` on Catalogue cards always reports worker progress/errors visibly instead of silently swallowing failures.
+
 ## 4.6 - Archive Anchor & Zero-Loss Disk Re-Hydration
 - Added: Root anchor ledger (`voyage_archiver_anchor.json`) synced automatically inside your Archive folder alongside deep depth-2 disk scanning (`archive-rehydrator.js`).
 - Added: Reconnecting or granting your Archive folder after a browser restart, extension move, or profile switch automatically restores saved stories, custom names, gameState/conversation metadata, and baseline bounds (plus manual `Scan` button in Catalogue).

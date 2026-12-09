@@ -291,5 +291,25 @@ button:disabled { opacity: 0.44; cursor: default; }
 .cl-tag--changed { color: var(--gold); border-color: rgba(217, 160, 91, 0.45); }
 .cl-text { min-width: 0; }
 
+.card-fold-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; background: transparent; border: none; color: inherit; text-align: left; }
+.card-fold-head:hover { background: transparent; border-color: transparent; }
+.card-fold-head__left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.card-fold-head h2 { margin: 0; }
+.card__body { margin-top: 7px; }
+.card--collapsed { padding: 7px 11px; }
+.card--collapsed .card__body { display: none; }
+.fold-chevron { display: inline-block; font-size: 10px; color: var(--muted); transition: transform 0.14s ease; flex-shrink: 0; }
+.card--collapsed .fold-chevron, .cat-item--collapsed .cat-head .fold-chevron { transform: rotate(-90deg); }
+.cat-head--fold { width: 100%; padding: 0; background: transparent; border: none; color: inherit; text-align: left; justify-content: flex-start; gap: 6px; }
+.cat-head--fold .cat-title { text-align: left; }
+.cat-head--fold:hover { background: transparent; border-color: transparent; }
+.cat-item--collapsed .cat-head { margin-bottom: 0; }
+.cat-item--collapsed .cat-item__body { display: none; }
+.cat-stats-wrap { margin-bottom: 7px; }
+.cat-stats-head { width: 100%; padding: 2px 4px 4px; background: transparent; border: none; color: var(--muted); font-size: 10.5px; text-align: left; }
+.cat-stats-head:hover { background: transparent; color: var(--text); }
+.cat-stats-wrap .cat-zones { margin-bottom: 0; }
+.cat-stats-wrap--collapsed .cat-zones { display: none; }
+
 /* Keep `.hidden` last with `!important` so flex/grid component classes never override hidden state! */
 .hidden { display: none !important; }

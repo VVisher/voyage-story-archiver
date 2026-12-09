@@ -317,5 +317,6 @@
   $('destination').addEventListener('change', () => { refreshArchiveStatus(); saveSettings(); });
 
   V.uiTheme.init($('theme-toggle'));
+  if (V.foldState) V.foldState.initQuicksaveFolds(document);
   loadSettings().then(loadSessions).catch((err) => reportErrorToLog(`popup init failed: ${(err && err.stack) || err}`));
 })();

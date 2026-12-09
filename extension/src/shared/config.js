@@ -4,7 +4,7 @@
   'use strict';
 
   const CONFIG = {
-    VERSION: '4.6',
+    VERSION: '4.7',
     SCHEMA_VERSION: 2,
     DEFAULT_LOCALE: 'en',
     UI_THEME_VOYAGE: 'voyage',
@@ -61,6 +61,7 @@
     SETTINGS_KEY: 'vsdSettings',
     CATALOGUE_KEY: 'vsdCatalogue',
     BASELINE_BOUNDS_KEY: 'vsdBaselineBounds',
+    FOLD_STATE_KEY: 'vsdCollapsedCards',
     HUD_POS_KEY: 'vsdHudPosition',
     THEME_TOKENS_KEY: 'vsdVoyageTheme',
     PENDING_GRANT_ACTION_KEY: 'vsdPendingAfterGrant',

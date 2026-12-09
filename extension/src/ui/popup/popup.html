@@ -20,80 +20,94 @@
 
   <main id="view-export">
     <section class="card">
-      <h2 id="section-story"></h2>
-      <label class="field"><span id="target-label"></span><select id="target"></select></label>
-      <div class="row">
-        <label class="field"><span id="mode-label"></span><select id="mode"></select></label>
-        <label class="field"><span id="dest-select-label"></span><select id="destination"></select></label>
-      </div>
-      <div id="archive-box" class="folder-bar">
-        <span id="archive-status" class="folder-bar__path"></span>
-        <div class="folder-bar__btns">
-          <button id="choose-archive" type="button" class="btn-compact"></button>
-          <button id="grant-archive" type="button" class="primary btn-compact hidden"></button>
+      <button type="button" class="card-fold-head" data-fold-key="qs:story">
+        <span class="card-fold-head__left"><span class="fold-chevron">▾</span><h2 id="section-story"></h2></span>
+      </button>
+      <div class="card__body">
+        <label class="field"><span id="target-label"></span><select id="target"></select></label>
+        <div class="row">
+          <label class="field"><span id="mode-label"></span><select id="mode"></select></label>
+          <label class="field"><span id="dest-select-label"></span><select id="destination"></select></label>
         </div>
+        <div id="archive-box" class="folder-bar">
+          <span id="archive-status" class="folder-bar__path"></span>
+          <div class="folder-bar__btns">
+            <button id="choose-archive" type="button" class="btn-compact"></button>
+            <button id="grant-archive" type="button" class="primary btn-compact hidden"></button>
+          </div>
+        </div>
+        <label class="field hidden" id="folder-field"><span id="folder-label"></span><input id="folder" type="text" /></label>
+        <p id="dest-hint" class="hint"></p>
+        <label class="check"><input id="track-save" type="checkbox" /> <span id="track-save-label"></span></label>
       </div>
-      <label class="field hidden" id="folder-field"><span id="folder-label"></span><input id="folder" type="text" /></label>
-      <p id="dest-hint" class="hint"></p>
-      <label class="check"><input id="track-save" type="checkbox" /> <span id="track-save-label"></span></label>
     </section>
 
     <section class="card">
-      <h2 id="section-turns"></h2>
-      <label class="field"><span id="format-label"></span><select id="format"></select></label>
-      <p id="hint" class="hint"></p>
-      <div class="actions actions--card">
-        <button id="save" type="button" class="primary" disabled></button>
-        <button id="first-turn" type="button" disabled></button>
+      <button type="button" class="card-fold-head" data-fold-key="qs:turns">
+        <span class="card-fold-head__left"><span class="fold-chevron">▾</span><h2 id="section-turns"></h2></span>
+      </button>
+      <div class="card__body">
+        <label class="field"><span id="format-label"></span><select id="format"></select></label>
+        <p id="hint" class="hint"></p>
+        <div class="actions actions--card">
+          <button id="save" type="button" class="primary" disabled></button>
+          <button id="first-turn" type="button" disabled></button>
+        </div>
       </div>
     </section>
 
     <section class="card card--range">
-      <div class="cat-section-head">
-        <h2 id="section-range"></h2>
+      <button type="button" class="card-fold-head" data-fold-key="qs:range">
+        <span class="card-fold-head__left"><span class="fold-chevron">▾</span><h2 id="section-range"></h2></span>
         <span id="range-limit-badge" class="cat-badge cat-badge--paused"></span>
-      </div>
-      <div id="range-gate-box" class="range-gate">
-        <p id="range-gate-hint" class="hint"></p>
-        <div class="actions actions--card">
-          <button id="scan-baseline-btn" type="button" disabled></button>
+      </button>
+      <div class="card__body">
+        <div id="range-gate-box" class="range-gate">
+          <p id="range-gate-hint" class="hint"></p>
+          <div class="actions actions--card">
+            <button id="scan-baseline-btn" type="button" disabled></button>
+          </div>
         </div>
-      </div>
-      <div id="range-controls" class="hidden">
-        <label class="field"><span id="range-source-label"></span><select id="range-source"></select></label>
-        <div class="row">
-          <label class="field"><span id="from-label"></span><input id="from" type="number" min="0" step="1" /></label>
-          <label class="field"><span id="to-label"></span><input id="to" type="number" min="0" step="1" /></label>
-        </div>
-        <p id="range-hint" class="hint"></p>
-        <div class="actions actions--card">
-          <button id="fill-compacted-range" type="button" class="hidden"></button>
-          <button id="save-range" type="button" class="primary" disabled></button>
+        <div id="range-controls" class="hidden">
+          <label class="field"><span id="range-source-label"></span><select id="range-source"></select></label>
+          <div class="row">
+            <label class="field"><span id="from-label"></span><input id="from" type="number" min="0" step="1" /></label>
+            <label class="field"><span id="to-label"></span><input id="to" type="number" min="0" step="1" /></label>
+          </div>
+          <p id="range-hint" class="hint"></p>
+          <div class="actions actions--card">
+            <button id="fill-compacted-range" type="button" class="hidden"></button>
+            <button id="save-range" type="button" class="primary" disabled></button>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="card card--state">
-      <div class="cat-section-head">
-        <h2 id="section-state"></h2>
+      <button type="button" class="card-fold-head" data-fold-key="qs:state">
+        <span class="card-fold-head__left"><span class="fold-chevron">▾</span><h2 id="section-state"></h2></span>
         <span id="qs-state-badge" class="cat-badge"></span>
-      </div>
-      <label class="check check--flush"><input id="include-state" type="checkbox" checked /> <span id="include-state-label"></span></label>
-      <p id="state-hint" class="hint"></p>
-      <div class="actions actions--card">
-        <button id="save-state-only" type="button" disabled></button>
+      </button>
+      <div class="card__body">
+        <label class="check check--flush"><input id="include-state" type="checkbox" checked /> <span id="include-state-label"></span></label>
+        <p id="state-hint" class="hint"></p>
+        <div class="actions actions--card">
+          <button id="save-state-only" type="button" disabled></button>
+        </div>
       </div>
     </section>
 
     <section class="card card--conv">
-      <div class="cat-section-head">
-        <h2 id="section-conv"></h2>
+      <button type="button" class="card-fold-head" data-fold-key="qs:conv">
+        <span class="card-fold-head__left"><span class="fold-chevron">▾</span><h2 id="section-conv"></h2></span>
         <span id="qs-conv-badge" class="cat-badge"></span>
-      </div>
-      <label class="check check--flush"><input id="include-conv" type="checkbox" checked /> <span id="include-conv-label"></span></label>
-      <p id="conv-hint" class="hint"></p>
-      <div class="actions actions--card">
-        <button id="save-conv-only" type="button" disabled></button>
+      </button>
+      <div class="card__body">
+        <label class="check check--flush"><input id="include-conv" type="checkbox" checked /> <span id="include-conv-label"></span></label>
+        <p id="conv-hint" class="hint"></p>
+        <div class="actions actions--card">
+          <button id="save-conv-only" type="button" disabled></button>
+        </div>
       </div>
     </section>
   </main>
@@ -157,6 +171,7 @@
   <script src="../../backend/manual-range-store.js"></script>
   <script src="../ui-theme.js"></script>
   <script src="./tab-scanner.js"></script>
+  <script src="./fold-state.js"></script>
   <script src="./export-runner.js"></script>
   <script src="./range-card.js"></script>
   <script src="./catalogue-item-card.js"></script>

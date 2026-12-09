@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Voyage Story Archiver",
-  "version": "4.6",
+  "version": "4.7",
   "icons": {
     "16": "icon-16.png",
     "32": "icon-32.png",
@@ -79,6 +79,7 @@
         "src/ui/popup/popup.html",
         "src/ui/popup/popup.js",
         "src/ui/popup/tab-scanner.js",
+        "src/ui/popup/fold-state.js",
         "src/ui/popup/export-runner.js",
         "src/ui/popup/range-card.js",
         "src/ui/popup/catalogue-item-card.js",
