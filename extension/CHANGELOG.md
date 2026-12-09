@@ -3,6 +3,10 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.10.1 - The pill keeps to the story column
+- Fixed: A Turn pill you drop on the story column stays in the column when Voyage moves it. Opening or closing the options sidebar or the assistant's chat slides and narrows the column; the pill used to stay where it was and could cover the column's buttons. Now it slides along with the column, frame by frame, at the same place across its width. A pill dropped outside the column stays where you put it.
+- Added: After every load of the archiver into a Voyage tab, a small badge in the bottom-left corner shows the version and the time it loaded, so you can see that a reload took. It lets clicks through and fades out after 25 seconds.
+
 ## 4.10 - Nothing lost on a re-read, no F5 after an update
 - Fixed: Reading a turn again no longer swaps the saved turn for a poorer copy. In Voyage's history (the turns loaded with "Show Previous Turns") a turn shows without its skill-check roll, such as "(Conjuration Magic · Easy) Great Success", and sometimes without its updates or with paragraphs run together; the archiver used to take that as an edit and replace the turn. Now a re-read replaces a turn only when it brings words or updates the saved turn lacks.
 - Fixed: After you update the extension, Voyage tabs that are already open get the archiver back by themselves: the old pill goes, the new one comes, without F5.

@@ -118,9 +118,9 @@ voyage-story-archiver/
 
 ## Versioning & Releases
 
-Current version: **4.10**
+Current version: **4.10.1**
 
-- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.10.0`) and on this line; `npm test` fails if any of them disagree.
+- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.10.1`) and on this line; `npm test` fails if any of them disagree.
 - Every release is a git tag `vX.Y` with a GitHub release whose notes are that version's CHANGELOG section and whose asset is `voyage-story-archiver-vX.Y.zip`: the `extension/` folder at that tag, without its tests.
 - [All releases](https://github.com/VVisher/voyage-story-archiver/releases)
 
