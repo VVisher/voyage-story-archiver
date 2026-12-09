@@ -46,7 +46,10 @@ async function readFeed(browser, variant) {
     try {
       const story = await V.worldSave.collect({ warnings: [], stateTrace: [] }, { mode: V.MODE_PASSIVE });
       const t80 = story.turns.find((t) => t.number === 80);
-      out = { ok: true, collected: story.turns.map((t) => t.number), text80: t80 ? t80.text : null };
+      out = {
+        ok: true, collected: story.turns.map((t) => t.number), text80: t80 ? t80.text : null,
+        visible: V.worldDom.latestVisibleTurn(), settled: V.worldDom.latestSettledTurn()
+      };
     } catch (e) {
       out = { ok: false, error: e.message };
     }
@@ -70,6 +73,11 @@ async function readFeed(browser, variant) {
     const settled = await readFeed(browser, 'settled');
     assert.deepStrictEqual(settled.collected, [79, 80], 'the turn is archived once its narrative is on the page');
     assert(/Two nights ago/.test(settled.text80), 'the archived turn carries its narrative');
+
+    assert.strictEqual(pending.settled, 79, 'a turn without its narrative is not settled');
+    const writing = await readFeed(browser, 'inprogress');
+    assert.strictEqual(writing.visible, 81, 'the input card of the reply being written counts as visible');
+    assert.strictEqual(writing.settled, 80, 'the settled turn is the last footer with its narrative, not the input card');
   } finally {
     await browser.close();
   }
