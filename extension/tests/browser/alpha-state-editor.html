@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Voyage alpha State Editor stand-in</title></head>
+<body>
+<!-- Mirrors alpha.voyage.io's State Editor (build GySRXiWrIwHLcRIvVWEDD, chunk 64995): the editor opens on the
+     player's partyState section, the sections sidebar is not rendered in a narrow window, and "Download JSON"
+     exists only at the state root, reached through the "Game state" breadcrumb in nav[aria-label="State location"]. -->
+<button aria-label="Settings" id="settings">Settings</button>
+<div id="app"></div>
+<script>
+  const STATE = { parties: { p1: { name: 'Lisandre' } }, entities: { e1: { components: {} } }, gameConfig: { v: 1 } };
+  const app = document.getElementById('app');
+  let path = ['entities', 'e1', 'components', 'PartyComponent', 'partyState'];
+
+  function renderEditor() {
+    app.innerHTML = '';
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'State location');
+    ['Game state', ...path].forEach((label, i) => {
+      const crumb = document.createElement('button');
+      crumb.type = 'button';
+      crumb.textContent = label;
+      crumb.onclick = () => { path = path.slice(0, i); renderEditor(); };
+      nav.appendChild(crumb);
+    });
+    const tabs = document.createElement('div');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Creator tools');
+    const tab = document.createElement('button');
+    tab.setAttribute('role', 'tab');
+    tab.textContent = 'State';
+    tabs.appendChild(tab);
+    app.appendChild(tabs);
+    const h2 = document.createElement('h2');
+    h2.textContent = path.length ? path[path.length - 1] : 'Whole state';
+    app.append(nav, h2);
+    if (!path.length) {
+      const dl = document.createElement('button');
+      dl.type = 'button';
+      dl.textContent = 'Download JSON';
+      dl.onclick = () => {
+        const a = document.createElement('a');
+        a.download = 'game-state.json';
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' }));
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+      app.appendChild(dl);
+    }
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.textContent = path.length ? 'Reset section' : 'Reset all sections';
+    app.appendChild(reset);
+  }
+
+  document.getElementById('settings').onclick = () => {
+    const dlg = document.createElement('div');
+    dlg.setAttribute('role', 'dialog');
+    const tools = document.createElement('button');
+    tools.setAttribute('role', 'tab');
+    tools.setAttribute('aria-label', 'Creator Tools');
+    tools.textContent = 'Creator Tools';
+    tools.onclick = () => {
+      const list = document.createElement('div');
+      list.setAttribute('role', 'tablist');
+      const entry = document.createElement('button');
+      entry.textContent = 'State Editor';
+      entry.onclick = () => { list.remove(); renderEditor(); };
+      list.appendChild(entry);
+      dlg.appendChild(list);
+    };
+    dlg.appendChild(tools);
+    document.body.appendChild(dlg);
+  };
+</script>
+</body>
+</html>
