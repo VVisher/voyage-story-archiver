@@ -95,9 +95,7 @@
     tokens.updatedAt = Date.now();
     applyTokensRule(tokens);
 
-    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.set({ [V.THEME_TOKENS_KEY]: tokens }).catch(() => {});
-    }
+    V.ext.storageSet({ [V.THEME_TOKENS_KEY]: tokens });
     return tokens;
   }
 

@@ -31,7 +31,7 @@
         await new Promise((r) => setTimeout(r, V.STATE_LANE_SETTLE_MS));
         if (currentSaveId() !== saveId) break;
 
-        const stored = await chrome.storage.local.get([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
+        const stored = await V.ext.storageGet([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
         const entry = (stored[V.CATALOGUE_KEY] || {})[saveId];
         const settings = stored[V.SETTINGS_KEY] || {};
         if (!isGstEnabled(entry, settings)) break;
@@ -107,7 +107,7 @@
     if (deps.isWorkerTab()) return;
     const saveId = currentSaveId();
     if (!saveId) return;
-    const stored = await chrome.storage.local.get([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
+    const stored = await V.ext.storageGet([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
     const entry = (stored[V.CATALOGUE_KEY] || {})[saveId];
     const settings = stored[V.SETTINGS_KEY] || {};
     if (!isGstEnabled(entry, settings)) return;

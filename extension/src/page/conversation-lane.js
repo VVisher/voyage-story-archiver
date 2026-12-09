@@ -53,7 +53,7 @@
     const saveId = currentSaveId();
     if (!saveId || inFlightBySave[saveId]) return;
 
-    const stored = await chrome.storage.local.get([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
+    const stored = await V.ext.storageGet([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
     const entry = (stored[V.CATALOGUE_KEY] || {})[saveId];
     const settings = stored[V.SETTINGS_KEY] || {};
     if (!isConvEnabled(entry, settings)) return;

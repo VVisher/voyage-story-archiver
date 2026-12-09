@@ -145,6 +145,7 @@
   function render() {
     const V = globalThis.VSD;
     const t = V.i18n.t;
+    if (V.ext && !V.ext.check()) state.mode = 'hidden';
     if (state.mode === 'hidden') {
       if (state.el) state.el.remove();
       state.el = null;
@@ -275,7 +276,19 @@
     render();
   }
 
+  function teardownOrphan() {
+    const V = globalThis.VSD;
+    clearInterval(state.ticker);
+    clearTimeout(state.foldTimer);
+    state.ticker = null;
+    state.pinnedOpen = false;
+    state.mode = 'hidden';
+    if (V.hudDrawer) V.hudDrawer.close();
+    render();
+  }
+
   globalThis.VSD = globalThis.VSD || {};
+  if (globalThis.VSD.ext) globalThis.VSD.ext.onLost(teardownOrphan);
   globalThis.VSD.toastProgress = {
     showToast,
     showProgress,

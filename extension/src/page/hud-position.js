@@ -74,9 +74,7 @@
     posState.savedPos = clean;
     posState.liveLeft = clean.left;
     posState.liveTop = clean.top;
-    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.set({ [V.HUD_POS_KEY]: clean }).catch(() => {});
-    }
+    V.ext.storageSet({ [V.HUD_POS_KEY]: clean });
   }
 
   function bindDraggable(el, { onDropFold, onClickToggle }) {
@@ -180,7 +178,7 @@
 
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
     const posKey = (globalThis.VSD && globalThis.VSD.HUD_POS_KEY) || 'vsdHudPosition';
-    chrome.storage.local.get(posKey).then((res) => {
+    globalThis.VSD.ext.storageGet(posKey).then((res) => {
       if (res && res[posKey] && Number.isFinite(res[posKey].left) && Number.isFinite(res[posKey].top)) {
         posState.savedPos = res[posKey];
         applySavedPosition();

@@ -46,7 +46,7 @@ module.exports = async function runV48ExtContextTests(VSD, extRoot) {
   chrome.invalidate();
   assert.strictEqual(ext.alive(), false, 'an invalidated context reads as dead');
   assert.strictEqual(await ext.send({ action: 'x' }), null, 'send resolves null instead of throwing');
-  assert.deepStrictEqual(await ext.storageGet(['k']), {}, 'storageGet resolves {} instead of throwing');
+  assert.strictEqual(JSON.stringify(await ext.storageGet(['k'])), '{}', 'storageGet resolves {} instead of throwing');
   await ext.storageSet({ k: 2 });
   assert.strictEqual(ext.check(), false, 'check reports the lost context');
   assert.strictEqual(lostCalls, 1, 'onLost handlers run once, however many calls hit the dead context');

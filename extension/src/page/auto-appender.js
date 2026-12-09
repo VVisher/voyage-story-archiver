@@ -41,7 +41,7 @@
       return;
     }
 
-    const stored = await chrome.storage.local.get([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
+    const stored = await V.ext.storageGet([V.CATALOGUE_KEY, V.SETTINGS_KEY]);
     const entry = (stored[V.CATALOGUE_KEY] || {})[saveId];
     if (!entry || !entry.enabled) {
       const st = await deps.callHook({ type: 'status' }, null, V.STATUS_TIMEOUT_MS).then((d) => d && d.status, () => null);

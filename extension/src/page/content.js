@@ -10,6 +10,7 @@
 
   const ready = loadModule('src/shared/config.js')
     .then(() => loadModule('src/shared/i18n.js'))
+    .then(() => loadModule('src/shared/ext-context.js'))
     .then(() => Promise.all([
       loadModule('src/shared/logger.js'),
       loadModule('src/core/formatters.js'),
@@ -26,6 +27,7 @@
       loadModule('src/page/conversation-lane.js')
     ]))
     .then(() => {
+      globalThis.VSD.ext.watch(globalThis.VSD.EXT_ALIVE_POLL_MS);
       if (!isWorkerTab) {
         const laneDeps = { isWorkerTab: () => isWorkerTab, isBusy: () => busy, callHook, sendRuntime, safeName };
         globalThis.VSD.voyageThemeSync.start();
@@ -61,8 +63,7 @@
     });
   }
 
-  const sendRuntime = (message) =>
-    new Promise((resolve) => chrome.runtime.sendMessage(message, (reply) => resolve(chrome.runtime.lastError ? null : reply)));
+  const sendRuntime = (message) => globalThis.VSD.ext.send(message);
 
   function safeName(text) {
     const V = globalThis.VSD;
@@ -170,7 +171,7 @@
 
       if (useArchive) {
         if (report) {
-          chrome.runtime.sendMessage({ action: V.ACTION_EXPORT_READY, story, complete: d.complete });
+          V.ext.send({ action: V.ACTION_EXPORT_READY, story, complete: d.complete });
           return;
         }
         TP.showProgress({ phase: 'saving' });
@@ -198,7 +199,7 @@
       }
       const bundle = buildDownloadBundle(story, range, options);
       if (report) {
-        chrome.runtime.sendMessage({ action: V.ACTION_EXPORT_READY, ...bundle });
+        V.ext.send({ action: V.ACTION_EXPORT_READY, ...bundle });
         return;
       }
       TP.showProgress({ phase: 'saving' });
@@ -220,7 +221,7 @@
         return escalateToWindow(range, options, error.message);
       }
       V.logger.log('error', 'export', error.message);
-      if (report) chrome.runtime.sendMessage({ action: V.ACTION_EXPORT_READY, error: error.message });
+      if (report) V.ext.send({ action: V.ACTION_EXPORT_READY, error: error.message });
       else TP.showToast(t('failed', error.message), true);
     } finally {
       if (!escalated) TP.stopProgress();
@@ -259,7 +260,7 @@
       }
       if (useArchive) {
         if (report) {
-          chrome.runtime.sendMessage({ action: V.ACTION_STATE_READY, statePayload, complete: true });
+          V.ext.send({ action: V.ACTION_STATE_READY, statePayload, complete: true });
           return;
         }
         const reply = await sendRuntime({ action: V.ACTION_ARCHIVE_STATE_ONLY, statePayload, options });
@@ -277,7 +278,7 @@
       };
       const summary = t('stateDownloadDone', statePayload.stateTurn);
       if (report) {
-        chrome.runtime.sendMessage({ action: V.ACTION_STATE_READY, file, summary, complete: true });
+        V.ext.send({ action: V.ACTION_STATE_READY, file, summary, complete: true });
         return;
       }
       const reply = await sendRuntime({ action: V.ACTION_DELIVER, save: options.save, ...file });
@@ -286,7 +287,7 @@
       TP.showToast(reply && reply.ok ? t('savedTo', summary, reply.path) : t('failed', (reply && reply.error) || t('saveCancelled')), !(reply && reply.ok));
     } catch (error) {
       V.logger.log('error', 'state-lane', error.message);
-      if (report) chrome.runtime.sendMessage({ action: V.ACTION_STATE_READY, error: error.message });
+      if (report) V.ext.send({ action: V.ACTION_STATE_READY, error: error.message });
       else TP.showToast(t('failed', error.message), true);
     } finally {
       TP.stopProgress();

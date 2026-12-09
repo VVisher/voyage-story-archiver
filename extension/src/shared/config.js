@@ -135,6 +135,7 @@
 
     // Timeouts, polling & debounce intervals (milliseconds)
     STATUS_TIMEOUT_MS: 3000,
+    EXT_ALIVE_POLL_MS: 2000,
     REQUEST_TIMEOUT_MS: 180000,
     READY_TIMEOUT_MS: 15000,
     READY_GRACE_MS: 4000,

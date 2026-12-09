@@ -56,6 +56,7 @@
       "resources": [
         "src/shared/config.js",
         "src/shared/i18n.js",
+        "src/shared/ext-context.js",
         "src/shared/logger.js",
         "src/shared/changelog-parser.js",
         "src/core/range-and-paths.js",
