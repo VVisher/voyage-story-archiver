@@ -9,6 +9,9 @@ The popup's **Changes** tab renders this file directly, so this is the only plac
 - Fixed: Game State on alpha.voyage.io: the State Editor there loads late and opens on a sub-section (or, in a small window, on the sections list), so the archiver now waits for it and steps to the state root (All Sections or the "Game state" breadcrumb) before "Download JSON".
 - Fixed: "Download JSON" capture takes only the state file; another script's download made at the same moment is skipped.
 - Fixed: When the background Game State window fails, the error names the State Editor step that failed instead of "not captured passively".
+- Fixed: A turn is no longer saved without its story text. After F5, alpha shows the newest turn's footer before its text arrives; the archiver now waits for the text, and a turn already saved without it gets its text back in story.md the next time it is read whole.
+- Fixed: While Voyage writes a reply, the archiver no longer re-saves the same turns every second; it waits until the turn is finished.
+- Fixed: The background Game State window opens after the turn is finished instead of while the reply is still being written, and if it fails it tries again after a minute (up to 3 times) without needing F5.
 - Changed: Catalogue story cards keep the title on the left (long titles end in an ellipsis) and the status badges on the right.
 - Changed: Turn stats sit in their own framed header with the saved range on the right; popup and drawer are 16px wider.
 - Changed: Shorter "How to read it" labels, so no option is cut off in the popup.
