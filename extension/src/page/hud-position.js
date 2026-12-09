@@ -55,22 +55,46 @@
     };
   }
 
+  function storyColumnRect() {
+    const V = globalThis.VSD;
+    const col = typeof document !== 'undefined' ? document.querySelector(V.SCROLL_VIEW_SELECTOR) : null;
+    const rect = col ? col.getBoundingClientRect() : null;
+    return rect && rect.width > 0 ? { left: rect.left, width: rect.width } : null;
+  }
+
+  /** Where a dropped pill sits in the story column: its centre as a share of the column's width; null outside it. */
+  function columnShareOf(left, width, colRect) {
+    if (!colRect || !(colRect.width > 0)) return null;
+    const centre = left + width / 2;
+    if (centre < colRect.left || centre > colRect.left + colRect.width) return null;
+    return (centre - colRect.left) / colRect.width;
+  }
+
+  /** The pill's left edge for a saved share of the column, in the column as it is now. */
+  function leftFromShare(share, width, colRect) {
+    return colRect.left + share * colRect.width - width / 2;
+  }
+
   function applySavedPosition(el) {
+    const V = globalThis.VSD;
     if (posState.isDragging) return;
     const target = el || posState.boundEl;
     if (!target || !posState.savedPos) return;
     if (!Number.isFinite(posState.savedPos.left) || !Number.isFinite(posState.savedPos.top)) return;
     const rect = target.getBoundingClientRect();
-    const clamped = clampWithSize(posState.savedPos.left, posState.savedPos.top, rect.width, rect.height);
+    const col = Number.isFinite(posState.savedPos.colShare) ? storyColumnRect() : null;
+    const left = col ? leftFromShare(posState.savedPos.colShare, rect.width || V.HUD_DEFAULT_WIDTH_PX, col) : posState.savedPos.left;
+    const clamped = clampWithSize(left, posState.savedPos.top, rect.width, rect.height);
     posState.liveLeft = clamped.left;
     posState.liveTop = clamped.top;
     commitTransformRule(clamped.left, clamped.top);
     target.classList.add('vsd-hud--positioned');
   }
 
-  function persistPosition(left, top) {
+  function persistPosition(left, top, width) {
     const V = globalThis.VSD;
-    const clean = { left: Math.round(left), top: Math.round(top), updatedAt: Date.now() };
+    const colShare = columnShareOf(left, width, storyColumnRect());
+    const clean = { left: Math.round(left), top: Math.round(top), colShare, updatedAt: Date.now() };
     posState.savedPos = clean;
     posState.liveLeft = clean.left;
     posState.liveTop = clean.top;
@@ -141,7 +165,7 @@
       if (movedPastThreshold) {
         posState.isDragging = false;
         commitTransformRule(pendingLeft, pendingTop);
-        persistPosition(pendingLeft, pendingTop);
+        persistPosition(pendingLeft, pendingTop, cachedW);
         if (onDropFold) onDropFold();
       } else {
         posState.isDragging = false;
@@ -192,14 +216,32 @@
       }
     });
   }
+  /** A sidebar opening moves the story column without resizing the window: a pill kept in the column follows it. */
+  function watchColumn() {
+    const V = globalThis.VSD;
+    let last = '';
+    const timer = setInterval(() => {
+      if (posState.isDragging || !posState.savedPos || !Number.isFinite(posState.savedPos.colShare)) return;
+      const col = storyColumnRect();
+      const key = col ? `${Math.round(col.left)}:${Math.round(col.width)}` : '';
+      if (key === last) return;
+      last = key;
+      applySavedPosition();
+    }, V.HUD_COLUMN_POLL_MS);
+    if (V.ext && V.ext.onLost) V.ext.onLost(() => clearInterval(timer));
+  }
+
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('resize', () => applySavedPosition());
+    if (typeof document !== 'undefined') watchColumn();
   }
 
   globalThis.VSD = globalThis.VSD || {};
   globalThis.VSD.hudPosition = {
     bindDraggable,
     applySavedPosition,
+    columnShareOf,
+    leftFromShare,
     hasSavedPosition: () => Boolean(posState.savedPos),
     isDragging: () => posState.isDragging
   };
