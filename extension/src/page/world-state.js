@@ -151,24 +151,37 @@
     }
   }
 
-  /** alpha.voyage.io opens the State Editor on a sub-section, and "Download JSON" exists only at the root:
-   *  the first breadcrumb of nav[aria-label="State location"] ("Game state") goes there. */
-  async function openStateRoot(trace) {
+  /** alpha.voyage.io loads the State Editor lazily and opens it on a sub-section, or, in a narrow window, on the
+   *  sections list; "Download JSON" exists only at the state root. Step through whichever shows up: All Sections,
+   *  then the "Game state" breadcrumb of nav[aria-label="State location"], until Download JSON is there. */
+  async function reachStateRoot(trace) {
     const V = globalThis.VSD;
     const U = V.UI_SELECTORS;
+    const findBtn = V.reactStateProbe.findInnermostButton;
     const findRootCrumb = () => {
       const nav = document.querySelector(U.STATE_LOCATION_NAV);
       const crumbs = nav ? [...nav.querySelectorAll('button, a, [role="button"]')] : [];
       return crumbs.find((el) => U.STATE_ROOT_CRUMB_RE.test((el.textContent || '').trim())) || null;
     };
-    // The editor's chunk loads lazily on alpha: wait until either Download JSON or the breadcrumb is drawn.
-    const seen = await waitFor(() => V.reactStateProbe.findInnermostButton(U.DOWNLOAD_JSON_BTN_RE) || findRootCrumb(), 'State Editor view')
-      .catch(() => null);
-    const root = seen && !U.DOWNLOAD_JSON_BTN_RE.test((seen.textContent || '').trim()) ? seen : null;
-    if (!root) return;
-    trace.push(`state-editor: opening the state root ("${(root.textContent || '').trim()}")`);
-    root.click();
-    await sleep(V.UI_STEP_PAUSE_MS);
+    for (let step = 0; step < V.STATE_ROOT_MAX_STEPS; step += 1) {
+      const seen = await waitFor(() => (findBtn(U.DOWNLOAD_JSON_BTN_RE) && 'download')
+        || (findBtn(U.ALL_SECTIONS_RE) && 'all') || (findRootCrumb() && 'root'), 'State Editor view').catch(() => null);
+      if (!seen || seen === 'download') return;
+      const el = seen === 'all' ? findBtn(U.ALL_SECTIONS_RE) : findRootCrumb();
+      trace.push(seen === 'all' ? 'state-editor: selecting All Sections' : 'state-editor: opening the state root ("Game state")');
+      el.click();
+      await sleep(V.UI_STEP_PAUSE_MS);
+    }
+  }
+
+  /** What the State Editor window shows, for the log when Download JSON never came. */
+  function describeEditorView() {
+    const U = globalThis.VSD.UI_SELECTORS;
+    const labels = [...document.querySelectorAll('button, [role="button"], [role="tab"], [role="option"]')]
+      .map((el) => (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40))
+      .filter(Boolean);
+    const nav = document.querySelector(U.STATE_LOCATION_NAV) ? 'yes' : 'no';
+    return `state-editor view: nav=${nav}; buttons: ${[...new Set(labels)].slice(-30).join(' | ')}`;
   }
 
   async function fromStateEditor(trace = []) {
@@ -198,14 +211,11 @@
         openedByUs.tools = true;
         await waitFor(toolsOpen, 'Creator Tools workspace');
       }
-      const allBtn = findBtn(U.ALL_SECTIONS_RE);
-      if (allBtn) {
-        trace.push('state-editor: selecting All Sections');
-        allBtn.click();
-        await sleep(V.UI_STEP_PAUSE_MS);
-      }
-      await openStateRoot(trace);
-      const { text, via } = await readAllSectionsStateText(trace);
+      await reachStateRoot(trace);
+      const { text, via } = await readAllSectionsStateText(trace).catch((error) => {
+        trace.push(describeEditorView());
+        throw error;
+      });
       return { state: JSON.parse(text), via, url: null };
     } finally {
       await closeOpenedPanels(openedByUs);
