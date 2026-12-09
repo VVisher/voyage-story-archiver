@@ -3,6 +3,10 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.10.2 - Grant access goes away once granted
+- Fixed: After you grant the archive folder (the "Grant access" button, needed again after a browser restart), the button goes away and the folder line says ready, in the toolbar popup and in the pill's drawer alike. Before, the drawer kept showing "Grant access" until you pressed F5 on the tab.
+- Fixed: The folder line and the "Auto-Append paused" notice name the button by its real label, "Grant access".
+
 ## 4.10.1 - The pill keeps to the story column
 - Fixed: A Turn pill you drop on the story column stays in the column when Voyage moves it. Opening or closing the options sidebar or the assistant's chat slides and narrows the column; the pill used to stay where it was and could cover the column's buttons. Now it slides along with the column, frame by frame, at the same place across its width. A pill dropped outside the column stays where you put it.
 - Added: After every load of the archiver into a Voyage tab, a small badge in the bottom-left corner shows the version and the time it loaded, so you can see that a reload took. It lets clicks through and fades out after 25 seconds.
