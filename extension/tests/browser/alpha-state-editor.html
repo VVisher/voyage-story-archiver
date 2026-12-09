@@ -54,6 +54,17 @@
     app.appendChild(reset);
   }
 
+  function renderSectionList() {
+    app.innerHTML = '<div role="tablist" aria-label="Creator tools"><button role="tab">State</button></div>';
+    for (const [label, sectionPath] of [['General values', null], ['All Sections', []], ['entities (61.2%)', ['entities']], ['gameConfig (2.1%)', ['gameConfig']]]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = () => { if (sectionPath) { path = sectionPath; renderEditor(); } };
+      app.appendChild(b);
+    }
+  }
+
   document.getElementById('settings').onclick = () => {
     const dlg = document.createElement('div');
     dlg.setAttribute('role', 'dialog');
@@ -70,7 +81,8 @@
       entry.onclick = () => {
         list.remove();
         app.innerHTML = '<div role="tablist" aria-label="Creator tools"><button role="tab">State</button></div><p>Loading…</p>';
-        setTimeout(renderEditor, 1200);
+        // #list: a narrow window shows the sections list first; the editor opens only after a section is picked.
+        setTimeout(location.hash === '#list' ? renderSectionList : renderEditor, 1200);
       };
       list.appendChild(entry);
       dlg.appendChild(list);

@@ -25,12 +25,11 @@ function loadChromium() {
 const EXT = path.resolve(__dirname, '..', '..');
 const SCRIPTS = ['src/shared/config.js', 'src/shared/i18n.js', 'src/page/react-state-probe.js', 'src/page/world-state.js', 'src/page/page-hook.js'];
 
-(async () => {
-  const browser = await loadChromium().launch({ headless: true });
+async function runVariant(browser, hash) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(pathToFileURL(path.join(__dirname, 'alpha-state-editor.html')).href);
+  await page.goto(pathToFileURL(path.join(__dirname, 'alpha-state-editor.html')).href + hash);
   // Everything runs through <script> tags in the page's own world (patchright's evaluate is isolated); the result
   // comes back through a DOM attribute, which every world shares.
   await page.addScriptTag({ content: 'window.VSD = { worldSave: { emit() {} } };' });
@@ -51,13 +50,21 @@ const SCRIPTS = ['src/shared/config.js', 'src/shared/i18n.js', 'src/page/react-s
   })();` });
   await page.waitForSelector('html[data-vsd-result]', { timeout: 30000 });
   const result = JSON.parse(await page.getAttribute('html', 'data-vsd-result'));
-  const trace = [];
-  trace.push(...result.trace);
-  await browser.close();
-  console.log(trace.join(' -> '));
+  await page.close();
+  console.log(`[${hash || 'editor first'}] ${result.trace.join(' -> ')}`);
   assert.strictEqual(errors.length, 0, `page errors: ${errors.join('; ')}`);
   assert(result.ok, `fromStateEditor failed on the alpha stand-in: ${result.error}`);
   assert.strictEqual(result.via, 'state-editor:download-blob', 'state read through the Download JSON blob');
   assert.strictEqual(result.name, 'Lisandre', 'the whole state came back, not a section');
+}
+
+(async () => {
+  const browser = await loadChromium().launch({ headless: true });
+  try {
+    await runVariant(browser, '');
+    await runVariant(browser, '#list');
+  } finally {
+    await browser.close();
+  }
   console.log('ALPHA STATE EDITOR TEST PASSED');
 })().catch((e) => { console.error(e.message || e); process.exit(1); });
