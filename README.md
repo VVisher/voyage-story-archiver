@@ -95,9 +95,10 @@ voyage-story-archiver/
 
 ---
 
-## Status: what is tested (v4.10.2)
+## Status: what is tested (v4.10.3)
 
 **Tested and working**
+- **v4.10.3's one archiver per tab**, by tests in real Chromium: with the page's body held back 3 s, the attach that follows an update used to leave two copies in the tab, both taking the same save, and now leaves one; attaching a second time to a tab with a live copy leaves one copy and one pill; after an update the new copy still takes over from the old one. Not yet seen live.
 - **v4.10.2's grant fix**, by a test in real Chromium: with a folder that needs a grant, the popup page shows "Grant access"; once the folder's permission reads granted, the button is gone and the folder line says ready within 2 s, though the grant wrote back the very settings already stored (which fires no change event). Not yet seen live: that needs a browser restart to make Thorium forget the permission.
 - **v4.10.1's pill and badge**, by tests in real Chromium: a pill dropped on the story column follows the column as it slides and narrows (under a CSS transition and under a script that moves it after a click, at most one or two frames behind), a pill dropped outside it stays put; the version badge appears bottom-left with the version and load time, lets clicks through, and is gone by 26 s. Seen live in the player's Thorium at 4.10.1: the pill glides along with the column as the options sidebar and the assistant's chat open and close.
 - **v4.10's two fixes**, by tests: re-reads replayed from a real archive (every turn-diff that had only lost a skill-check roll, an update or the paragraph layout is now skipped; each one still written adds prose or an update), and an update of the extension in real Chromium with a Voyage tab open (the old pill goes, a new one comes, the page runs the new code, no `F5`). Seen live in the player's Thorium: after the reload on `chrome://extensions`, both open Voyage tabs got the archiver back by themselves.
@@ -111,7 +112,6 @@ voyage-story-archiver/
 - **beta.voyage.io** has never been tried.
 - **alpha.voyage.io** has not yet run v4.9's lock (reading a whole story inside the player's tab); its game page runs the same code for it as voyage.io.
 - When the story's tab cannot do the work (closed, busy, on another story), the old background window still opens, and while it runs Voyage can stop sending replies to the tab you play in until `F5`.
-- Opening the toolbar popup while a story tab is still loading can start a second copy of the archiver in that tab; both may read the story, and a background window may open. The archive still ends up complete. `F5` on the tab clears it.
 - Archives made before v4.10 keep the turns an earlier re-read stripped of their skill-check roll; the full text of each is still in `turns.jsonl`.
 - **NPC Conversations** have been captured in one real session only.
 - Chrome, Edge and Brave themselves are untested (the same Chromium extension APIs).
@@ -120,9 +120,9 @@ voyage-story-archiver/
 
 ## Versioning & Releases
 
-Current version: **4.10.2**
+Current version: **4.10.3**
 
-- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.10.2`) and on this line; `npm test` fails if any of them disagree.
+- Versions are `MAJOR.MINOR` (a fix-only build may add a third number, e.g. `4.8.1`). The same number is in `extension/manifest.json` (shown on the extension's card in `chrome://extensions`), at the top of [extension/CHANGELOG.md](extension/CHANGELOG.md) (the popup's **Changes** tab), in `package.json` (as `4.10.3`) and on this line; `npm test` fails if any of them disagree.
 - Every release is a git tag `vX.Y` with a GitHub release whose notes are that version's CHANGELOG section and whose asset is `voyage-story-archiver-vX.Y.zip`: the `extension/` folder at that tag, without its tests.
 - [All releases](https://github.com/VVisher/voyage-story-archiver/releases)
 

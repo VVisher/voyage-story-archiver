@@ -3,6 +3,9 @@
 Format: `## <version> - <title>`, then bullets as `- Added|Fixed|Changed: <text>`.
 The popup's **Changes** tab renders this file directly, so this is the only place to record releases.
 
+## 4.10.3 - One archiver per tab
+- Fixed: Opening the toolbar popup, or updating the extension, while a Voyage tab is still loading no longer starts a second archiver in that tab. Before, both copies could read the story at once, and a background window could open.
+
 ## 4.10.2 - Grant access goes away once granted
 - Fixed: After you grant the archive folder (the "Grant access" button, needed again after a browser restart), the button goes away and the folder line says ready, in the toolbar popup and in the pill's drawer alike. Before, the drawer kept showing "Grant access" until you pressed F5 on the tab.
 - Fixed: The folder line and the "Auto-Append paused" notice name the button by its real label, "Grant access".
