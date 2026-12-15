@@ -2,6 +2,10 @@
 (() => {
   'use strict';
 
+  // One copy per tab: a live copy cancels this event, so a second one stops here; a copy cut off by an update does not.
+  if (!window.dispatchEvent(new Event('vsd-copy-starting', { cancelable: true }))) return;
+  window.addEventListener('vsd-copy-starting', (event) => { if (chrome.runtime?.id) event.preventDefault(); });
+
   const loadModule = (relPath) => import(chrome.runtime.getURL(relPath));
 
   let busy = false;
